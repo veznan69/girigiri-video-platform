@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>HLS 分片播放测试 - girigiri</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; background: #18191c; color: #fff; padding: 30px; }
+        h1 { color: #fb7299; }
+        video { width: 640px; background: #000; border-radius: 8px; }
+        .log { margin-top: 16px; font-family: Consolas, monospace; font-size: 13px; color: #a8b0b8; }
+        .ok { color: #2bb673; }
+        .err { color: #ff6b6b; }
+    </style>
+</head>
+<body>
+    <h1>girigiri · HLS 分片播放测试</h1>
+    <video id="video" controls></video>
+    <div class="log" id="log">日志：等待加载...</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
+    <script>
+        const video = document.getElementById('video');
+        const log = document.getElementById('log');
+        const lines = [];
+        function out(msg, type) {
+            lines.push('[' + new Date().toLocaleTimeString() + '] ' + msg);
+            log.innerHTML = lines.slice(-12).join('<br>');
+            log.className = 'log' + (type ? ' ' + type : '');
+        }
+        const url = 'out/index.m3u8';
+        if (Hls.isSupported()) {
+            const hls = new Hls();
+            hls.loadSource(url);
+            hls.attachMedia(video);
+            hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                out('m3u8 解析成功，共 ' + hls.levels.length + ' 档清晰度', 'ok');
+                video.play().catch(() => out('自动播放被拦截，请手动点击播放'));
+            });
+            hls.on(Hls.Events.FRAG_LOADED, (e, data) => {
+                out('分片已加载: ' + data.frag.url, 'ok');
+            });
+            hls.on(Hls.Events.ERROR, (e, data) => {
+                out('错误: ' + data.type + ' - ' + data.details, 'err');
+            });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = url;
+            out('浏览器原生支持 HLS', 'ok');
+        } else {
+            out('当前浏览器不支持 HLS', 'err');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web开发技术综合实训 - 项目规划</title>
+    <style>
+        :root {
+            --pink: #FB7299;
+            --pink-dark: #e85b82;
+            --blue: #00AEEC;
+            --dark: #18191C;
+            --gray: #61666D;
+            --light: #F6F7F8;
+            --card: #FFFFFF;
+            --border: #E3E5E7;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            --radius: 14px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--light); color: var(--dark); line-height: 1.75; font-size: 15px;
+        }
+        a { color: var(--blue); text-decoration: none; }
+
+        /* 顶部栏 */
+        .topbar {
+            position: fixed; top: 0; left: 0; right: 0; height: 66px;
+            background: rgba(255,255,255,.96); backdrop-filter: blur(10px);
+            box-shadow: 0 2px 12px rgba(0,0,0,.06);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 36px; z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; }
+        .logo-mark {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: linear-gradient(135deg, var(--pink), #ff9bb8);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 20px; font-weight: 900;
+        }
+        .topbar .meta { font-size: 13px; color: var(--gray); }
+
+        /* 布局 */
+        .layout { display: flex; margin-top: 66px; }
+        .sidebar {
+            width: 238px; flex-shrink: 0; position: sticky; top: 66px; height: calc(100vh - 66px);
+            background: var(--card); border-right: 1px solid var(--border);
+            padding: 28px 18px; overflow-y: auto;
+        }
+        .sidebar h3 { font-size: 12px; color: #99a1a8; letter-spacing: 2px; margin: 0 0 14px 12px; }
+        .sidebar a {
+            display: block; padding: 10px 14px; border-radius: 9px; color: var(--gray);
+            font-size: 14px; margin-bottom: 3px; transition: .2s;
+        }
+        .sidebar a:hover { background: #fff0f4; color: var(--pink); padding-left: 18px; }
+        .content { flex: 1; padding: 38px 46px 80px; max-width: 1180px; }
+
+        /* 横幅 */
+        .hero {
+            background: linear-gradient(120deg, #FB7299 0%, #ff9bb8 45%, #00AEEC 130%);
+            border-radius: var(--radius); color: #fff; padding: 38px 42px; margin-bottom: 34px;
+            box-shadow: 0 12px 32px rgba(251,114,153,.28);
+        }
+        .hero h1 { font-size: 30px; margin-bottom: 10px; letter-spacing: 1px; }
+        .hero p { opacity: .94; font-size: 15px; max-width: 720px; }
+        .hero-tags { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .hero-tags span {
+            background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35);
+            padding: 5px 14px; border-radius: 20px; font-size: 13px;
+        }
+
+        /* 章节 */
+        section { margin-bottom: 40px; scroll-margin-top: 90px; }
+        .sec-title {
+            display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 800;
+            margin-bottom: 18px; padding-bottom: 12px; border-bottom: 2px solid var(--border);
+        }
+        .sec-title .num {
+            background: var(--pink); color: #fff; width: 30px; height: 30px;
+            border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 15px; flex-shrink: 0;
+        }
+        .card {
+            background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 24px 28px; box-shadow: var(--shadow); margin-bottom: 16px;
+        }
+        .card h3 { font-size: 16px; margin-bottom: 12px; color: var(--dark); }
+        .card p { color: #4a4d51; margin-bottom: 10px; }
+        .card p:last-child { margin-bottom: 0; }
+        .muted { color: var(--gray); font-size: 13px; }
+
+        /* 表格 */
+        table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+        th { background: #fff0f4; color: var(--pink-dark); font-weight: 700; text-align: left; }
+        th, td { padding: 11px 14px; border: 1px solid var(--border); vertical-align: top; }
+        tr:nth-child(even) td { background: #fafbfc; }
+        .tag {
+            display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px;
+            font-weight: 600; margin: 2px 4px 2px 0;
+        }
+        .tag.pink { background: #ffe4ec; color: var(--pink-dark); }
+        .tag.blue { background: #e1f5fe; color: #0086b8; }
+        .tag.green { background: #e6f7ee; color: #1a9d5a; }
+        .tag.orange { background: #fff2e0; color: #d98200; }
+        .tag.gray { background: #eef0f2; color: var(--gray); }
+
+        /* 网格 */
+        .grid { display: grid; gap: 16px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .feature {
+            background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 20px 22px; box-shadow: var(--shadow); border-top: 4px solid var(--pink);
+        }
+        .feature.blue { border-top-color: var(--blue); }
+        .feature.green { border-top-color: #2bb673; }
+        .feature.orange { border-top-color: #ff9d2e; }
+        .feature h4 { font-size: 15px; margin-bottom: 8px; }
+        .feature ul { margin-left: 18px; color: #4a4d51; font-size: 14px; }
+        .feature li { margin-bottom: 4px; }
+
+        /* 时间线 */
+        .timeline { position: relative; padding-left: 34px; }
+        .timeline::before {
+            content: ''; position: absolute; left: 10px; top: 6px; bottom: 6px;
+            width: 2px; background: linear-gradient(var(--pink), var(--blue));
+        }
+        .phase { position: relative; margin-bottom: 20px; }
+        .phase::before {
+            content: ''; position: absolute; left: -29px; top: 7px; width: 12px; height: 12px;
+            border-radius: 50%; background: var(--pink); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--pink);
+        }
+        .phase h4 { font-size: 15px; margin-bottom: 4px; }
+        .phase p { font-size: 14px; color: var(--gray); }
+
+        /* 提示框 */
+        .notice {
+            background: #fff8e6; border-left: 4px solid #ffb300; padding: 14px 18px;
+            border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 14px; color: #6b531a;
+        }
+        .notice.blue { background: #eaf7fd; border-color: var(--blue); color: #12506b; }
+        .notice.pink { background: #fff0f4; border-color: var(--pink); color: #8c3d55; }
+
+        /* 代码/目录块 */
+        pre {
+            background: #1e1f22; color: #d6dae0; padding: 18px 22px; border-radius: 10px;
+            font-family: "Cascadia Code", Consolas, monospace; font-size: 13px; line-height: 1.7;
+            overflow-x: auto;
+        }
+        code { font-family: Consolas, monospace; }
+        .inline-code { background: #f0f2f4; padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+
+        /* 页脚 */
+        .footer { text-align: center; color: #99a1a8; font-size: 12px; padding: 20px; border-top: 1px solid var(--border); }
+
+        @media print {
+            .sidebar, .topbar { display: none; }
+            .layout { margin-top: 0; }
+            .content { padding: 0; max-width: none; }
+            .card { break-inside: avoid; }
+        }
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .content { padding: 24px 18px; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo"><div class="logo-mark">G</div><span>girigiri 视频平台 · 项目规划</span></div>
+    <div class="meta">Web开发技术综合实训 · 2026-27 第一学期 · 制定日期 2026-12-07</div>
+</div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <h3>目录导航</h3>
+        <a href="#overview">一、项目概述</a>
+        <a href="#mapping">二、要求对照</a>
+        <a href="#tech">三、技术架构</a>
+        <a href="#features">四、功能模块</a>
+        <a href="#pages">五、页面设计</a>
+        <a href="#db">六、数据库设计</a>
+        <a href="#third">七、第三方功能</a>
+        <a href="#phases">八、开发阶段</a>
+        <a href="#airecord">九、AI 记录方案</a>
+        <a href="#report">十、报告撰写计划</a>
+        <a href="#pending">十一、待确认事项</a>
+    </aside>
+
+    <main class="content">
+        <div class="hero">
+            <h1>girigiri 视频分享平台 · 项目规划书</h1>
+            <p>聚焦视频核心体验：视频浏览、播放、弹幕互动、评论、分区与用户系统。参照哔哩哔哩的界面风格与交互逻辑，打造内容积极健康、界面美观的视频社区。会员购、直播、漫画等非核心业务不在本次范围内；视频素材先用公开测试视频填充。</p>
+            <div class="hero-tags">
+                <span>Vue 3.0</span><span>Express</span><span>Element Plus</span><span>MySQL</span>
+                <span>视频播放</span><span>弹幕系统</span><span>用户投稿上传</span><span>HLS 切片</span><span>订单系统</span><span>高德地图</span><span>Excel / PDF / Word</span>
+            </div>
+        </div>
+
+        <!-- 一 -->
+        <section id="overview">
+            <div class="sec-title"><span class="num">1</span>项目概述</div>
+            <div class="card">
+                <h3>项目定位</h3>
+                <p>项目名称 <strong>girigiri 视频分享平台</strong>，是一个面向青年用户的视频创作与分享社区。用户可浏览推荐视频、按分区查找内容、观看视频并发送弹幕与评论、点赞投币收藏，管理员可管理视频与用户。</p>
+                <p>平台坚持<strong>积极健康</strong>的内容导向，涵盖知识科普、生活记录、动画影音、学习教程等分区，界面设计与内容主题相呼应。</p>
+            </div>
+            <div class="grid grid-2">
+                <div class="feature">
+                    <h4>本次重点实现</h4>
+                    <ul>
+                        <li>登录注册与用户中心</li>
+                        <li>首页推荐 + 分区浏览 + 搜索</li>
+                        <li>视频播放页（播放器 + 弹幕 + 评论）</li>
+                        <li>点赞 / 投币 / 收藏互动</li>
+                        <li>订单系统（付费视频 / 充电 / 大会员影视订单）增删改查</li>
+                        <li>三项以上第三方库功能</li>
+                    </ul>
+                </div>
+                <div class="feature blue">
+                    <h4>明确不实现</h4>
+                    <ul>
+                        <li>会员购商品商城</li>
+                        <li>直播与排行榜打赏</li>
+                        <li>漫画、游戏中心</li>
+                        <li>复杂的支付网关对接（订单状态模拟）</li>
+                    </ul>
+                    <p class="muted" style="margin-top:10px">说明：订单系统以"付费视频购买 / 创作者充电 / 大会员专属影视订阅（电视剧、动画）"为载体，满足实验报告对订单增删改查的要求；不做会员购商城，但大会员权益影视作为视频内容的一部分。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 二 -->
+        <section id="mapping">
+            <div class="sec-title"><span class="num">2</span>实验要求对照</div>
+            <div class="card">
+                <p>将老师要求逐条映射到本项目的实现方案，确保无遗漏。</p>
+                <table>
+                    <tr><th style="width:32%">实验要求</th><th>本方案实现</th><th style="width:12%">状态</th></tr>
+                    <tr><td>Vue.js 3.0 搭建开发环境</td><td>Vue 3 + Vite 脚手架，组合式 API</td><td><span class="tag green">已规划</span></td></tr>
+                    <tr><td>登录管理系统</td><td>注册/登录、md5-node 加密、express-session 鉴权、登录检测中间件、用户中心</td><td><span class="tag green">已规划</span></td></tr>
+                    <tr><td>订单系统（增删改查）</td><td>付费视频/充电订单，Element Plus 表格与弹窗编辑</td><td><span class="tag green">已规划</span></td></tr>
+                    <tr><td>Express + MySQL 数据调用</td><td>RESTful API，mysql2 连接池，用户/视频/订单数据</td><td><span class="tag green">已规划</span></td></tr>
+                    <tr><td>Element Plus 编辑功能</td><td>订单编辑弹窗、表单校验、消息提示</td><td><span class="tag green">已规划</span></td></tr>
+                    <tr><td>至少三个第三方库功能</td><td>课程所学库 15 个（express/mysql/multiparty/md5-node/session 等）+ 课程外 5 个（hls.js/高德地图/Excel/PDF/Word），远超要求</td><td><span class="tag green">已规划</span></td></tr>
+                    <tr><td>界面布局、文本、图像、色彩和谐</td><td>头部/内容/脚本分区，卡片瀑布流，B站粉色系配色</td><td><span class="tag green">已规划</span></td></tr>
+                    <tr><td>设计与样式代码适当备注</td><td>关键代码段添加功能注释</td><td><span class="tag green">已规划</span></td></tr>
+                    <tr><td>单元测试与测试软件开发过程</td><td>Jest/Vitest 单元测试 + 测试过程文档</td><td><span class="tag green">已规划</span></td></tr>
+                    <tr><td>AI 模型与全部 md 输出、修改与 bug 全过程</td><td><code class="inline-code">ai-records/</code> 目录完整记录</td><td><span class="tag green">已规划</span></td></tr>
+                    <tr><td>项目/文件命名与文档目录规范</td><td>"班级学号姓名大作业代码"、"班级学号姓名综合实验报告"</td><td><span class="tag orange">待填信息</span></td></tr>
+                </table>
+            </div>
+            <div class="notice">注意：要求正文写"至少三个"第三方功能，评分点第 7 条写"至少两个"，本方案按四个功能规划，留有余量。</div>
+        </section>
+
+        <!-- 三 -->
+        <section id="tech">
+            <div class="sec-title"><span class="num">3</span>技术架构</div>
+            <div class="card">
+                <h3>前后端分离架构</h3>
+                <table>
+                    <tr><th style="width:20%">层次</th><th>技术选型</th><th>用途</th></tr>
+                    <tr><td>前端框架</td><td>Vue 3.0、Vite、Vue Router、Pinia、Axios</td><td>组件化页面、路由、状态管理、HTTP 请求</td></tr>
+                    <tr><td>UI 组件库</td><td>Element Plus</td><td>表单、表格、弹窗、消息提示、订单编辑</td></tr>
+                    <tr><td>后端服务</td><td>Express、express-session、md5-node、morgan、cors、cookie-parser、body-parser、http-errors、serve-favicon</td><td>REST API、Session 鉴权、密码 MD5 加密、请求日志、跨域、Cookie/请求体解析、错误处理、站点图标</td></tr>
+                    <tr><td>数据库</td><td>MySQL 8 + mysql（课程所学模块）</td><td>用户、视频、弹幕、评论、订单数据持久化</td></tr>
+                    <tr><td>上传与切片</td><td>multiparty、ffmpeg-static（FFmpeg 6.1.1）</td><td>视频/封面上传解析、HLS 上传即切片生成 m3u8+ts</td></tr>
+                    <tr><td>第三方功能</td><td>高德地图 JS API、SheetJS(xlsx)、jsPDF、docx</td><td>地图展示、Excel 导出、PDF 报表、Word 文档</td></tr>
+                    <tr><td>工具与时间</td><td>nodemon、PM2、moment、time-stamp</td><td>开发热重启、后台部署、日期格式化、订单号生成</td></tr>
+                    <tr><td>测试</td><td>Vitest + Supertest</td><td>前端组件/工具函数测试、后端接口测试</td></tr>
+                </table>
+            </div>
+            <div class="card">
+                <h3>数据流示意</h3>
+                <pre>浏览器 (Vue 3 + Element Plus)
+   |  Axios HTTP 请求 (express-session 会话 Cookie)
+   v
+Express 后端 (morgan 日志 / md5-node 加密 / multiparty 上传)
+   |  RESTful API  ----  MySQL 数据库 (mysql 模块)
+   |       |                 (users / videos / orders ...)
+   |       +-- FFmpeg(ffmpeg-static) 切片 --&gt; m3u8 + .ts 分片
+   |  调用第三方 SDK
+   v
+高德地图 API / Excel(SheetJS) / PDF(jsPDF) / Word(docx)</pre>
+            </div>
+            <div class="card">
+                <h3>课程所学第三方库应用对照</h3>
+                <p>老师要求"自行添加课程里学过的第三方库，至少三个功能"。下列均为课件中讲解过的库，本项目全部用上并说明具体用途。</p>
+                <table>
+                    <tr><th style="width:18%">库名</th><th style="width:30%">出处课件</th><th>在本项目中的用途</th></tr>
+                    <tr><td>express</td><td>6.1~6.9、任务7/8</td><td>搭建 REST API 服务、路由与中间件</td></tr>
+                    <tr><td>mysql</td><td>5.3~5.5、6.9、任务7/8</td><td>连接 MySQL，执行用户/视频/订单 CRUD</td></tr>
+                    <tr><td>multiparty</td><td>6.8、任务8.1/8.4/8.6</td><td>解析用户上传的视频文件与封面图</td></tr>
+                    <tr><td>md5-node</td><td>任务8.1/8.2</td><td>注册密码 MD5 加密存储</td></tr>
+                    <tr><td>express-session</td><td>6.7、任务8.2</td><td>登录会话保持与权限控制</td></tr>
+                    <tr><td>morgan</td><td>6.1、6.2</td><td>记录 HTTP 请求日志，便于调试</td></tr>
+                    <tr><td>nodemon</td><td>1.3 起几乎所有实训</td><td>开发阶段文件变化自动重启服务</td></tr>
+                    <tr><td>PM2</td><td>9.1、9.2</td><td>项目后台部署、进程守护与监控</td></tr>
+                    <tr><td>moment</td><td>2.2、2.6</td><td>视频发布时间、订单时间格式化为中文</td></tr>
+                    <tr><td>time-stamp</td><td>2.2、2.4</td><td>生成订单号 ORD-YYYYMMDDHHmmss</td></tr>
+                    <tr><td>cookie-parser</td><td>6.1、6.2</td><td>解析请求 Cookie，配合 session</td></tr>
+                    <tr><td>body-parser</td><td>6.1、6.4</td><td>解析 POST 请求体（也可用 express.json 内置）</td></tr>
+                    <tr><td>http-errors</td><td>任务8.2</td><td>生成统一格式 HTTP 错误对象</td></tr>
+                    <tr><td>serve-favicon</td><td>6.1</td><td>设置 girigiri 站点图标</td></tr>
+                    <tr><td>express-generator</td><td>2.3、6.1</td><td>快速生成 Express 项目骨架（开发辅助）</td></tr>
+                </table>
+                <div class="notice blue" style="margin-top:12px">另有课程外新增库：hls.js、ffmpeg-static、高德地图 API、SheetJS、jsPDF、docx，合计第三方库 20+ 个，功能覆盖视频播放/切片、地图、Excel、PDF、Word，远超"至少三个"要求。</div>
+            </div>
+            <div class="card">
+                <h3>视频分片技术调研（HLS / DASH）</h3>
+                <p>大型视频网站（B站、YouTube、Netflix）不会把整部 MP4 一次性传给浏览器，而是先<strong>转码成多档清晰度</strong>，再用 FFmpeg 切成 2~10 秒的小分片（<code class="inline-code">.ts</code> 或 <code class="inline-code">.m4s</code>），生成索引文件（<code class="inline-code">.m3u8</code> / <code class="inline-code">.mpd</code>）。播放器先取索引，再按需下载分片，实现<strong>秒开、拖动不卡、自适应码率（ABR）、CDN 友好</strong>。</p>
+                <table>
+                    <tr><th style="width:14%">协议</th><th>索引 / 分片</th><th>浏览器支持</th><th>特点</th></tr>
+                    <tr><td>HLS</td><td>.m3u8 / .ts、.m4s</td><td>iOS/Mac 原生；其他浏览器用 hls.js</td><td>Apple 提出，点播与直播都常用，生态成熟</td></tr>
+                    <tr><td>DASH</td><td>.mpd / .m4s</td><td>需 dash.js；无 Apple 原生支持</td><td>国际标准，YouTube/Netflix 使用</td></tr>
+                    <tr><td>HTTP-FLV</td><td>无索引 / .flv</td><td>需 flv.js</td><td>延迟低（1~3s），B站直播常用</td></tr>
+                </table>
+                <p style="margin-top:14px"><strong>GitHub 相关开源项目</strong>（调研于 2026-12-07）：</p>
+                <table>
+                    <tr><th>仓库</th><th>Star</th><th>用途</th></tr>
+                    <tr><td>video-dev/hls.js</td><td>约 17.1k</td><td>在浏览器用 MSE 播放 HLS 分片，事实标准</td></tr>
+                    <tr><td>DIYgod/DPlayer</td><td>约 16.5k</td><td>HTML5 弹幕播放器，支持 HLS/FLV/DASH，自带弹幕功能</td></tr>
+                    <tr><td>bytedance/xgplayer</td><td>约 9.3k</td><td>字节开源播放器，支持 MP4/HLS/FLV/DASH</td></tr>
+                    <tr><td>ossrs/srs</td><td>约 29.5k</td><td>流媒体服务器，支持 RTMP/HLS/HTTP-FLV/DASH</td></tr>
+                    <tr><td>rongfengliang/ffmpeg-m3u8</td><td>—</td><td>FFmpeg 切片生成 m3u8 的参考实现</td></tr>
+                </table>
+                <div class="notice pink" style="margin-top:14px"><strong>已定方案：HLS + 方案 C</strong>。采用 HLS 协议（<code class="inline-code">.ts</code> 分片 + <code class="inline-code">.m3u8</code> 索引），后端集成 FFmpeg 实现上传即切片；前端用 hls.js 播放。2026-12-07 已完成可行性验证：FFmpeg 将 10 秒测试视频切成 2 个分片（8.3s + 1.7s），FFmpeg 回读 m3u8 完整解码 10 秒无报错，hls.js 测试页可加载播放。</div>
+                <pre>验证产物：hls-test/
+├── node_modules/ffmpeg-static/    # 本地 FFmpeg 6.1.1（临时测试用，不提交）
+├── test.mp4                       # 生成的 10 秒测试视频
+├── out/index.m3u8                 # HLS 索引
+├── out/seg_000.ts / seg_001.ts    # 视频分片
+└── test.html                      # hls.js 播放验证页</pre>
+            </div>
+        </section>
+
+        <!-- 四 -->
+        <section id="features">
+            <div class="sec-title"><span class="num">4</span>功能模块规划</div>
+            <div class="grid grid-2">
+                <div class="feature">
+                    <h4>4.1 用户与登录系统</h4>
+                    <ul>
+                        <li>用户注册（用户名、md5-node 密码加密、邮箱）</li>
+                        <li>用户登录（express-session 会话保持、记住状态）</li>
+                        <li>登录检测中间件（未登录拦截，跳转登录页）</li>
+                        <li>个人中心（资料、我的订单、我的收藏）</li>
+                        <li>管理员后台（用户管理、视频审核）</li>
+                    </ul>
+                </div>
+                <div class="feature blue">
+                    <h4>4.2 视频核心功能（重点）</h4>
+                    <ul>
+                        <li>首页：轮播图 + 分区导航 + 视频卡片流</li>
+                        <li>视频详情：hls.js 播放器 + 自写弹幕层（时间轴定位、滚动/顶部/底部模式）</li>
+                        <li>弹幕系统：实时发送、颜色设置、按时间轴定位</li>
+                        <li>评论系统：发表、回复、点赞、排序</li>
+                        <li>互动：点赞、投币、收藏、分享</li>
+                        <li>搜索：按标题/分区/UP主检索</li>
+                        <li><strong>用户投稿上传（正式功能）</strong>：multiparty 接收视频+封面 → ffmpeg-static 切片 → m3u8+ts 入库 → hls.js 播放</li>
+                        <li>素材来源：公开测试视频填充演示，同时支持用户自行上传</li>
+                    </ul>
+                </div>
+                <div class="feature green">
+                    <h4>4.3 订单系统</h4>
+                    <ul>
+                        <li>订单类型：付费视频购买、创作者充电、大会员专属影视订阅（电视剧/动画）</li>
+                        <li>创建订单（time-stamp 生成订单号，选择视频、金额、备注）</li>
+                        <li>查询订单（列表、详情、按状态筛选）</li>
+                        <li>修改订单（Element Plus 弹窗编辑状态/备注）</li>
+                        <li>删除订单（二次确认）</li>
+                        <li>订单数据导出 Excel / PDF 报表</li>
+                    </ul>
+                </div>
+                <div class="feature orange">
+                    <h4>4.4 第三方功能</h4>
+                    <ul>
+                        <li>高德地图：视频拍摄地点标注、同城视频</li>
+                        <li>Excel：订单/视频数据导出 xlsx</li>
+                        <li>PDF：热门视频榜单与订单报表</li>
+                        <li>Word：实验报告内容辅助生成</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 五 -->
+        <section id="pages">
+            <div class="sec-title"><span class="num">5</span>页面设计规划</div>
+            <div class="card">
+                <h3>全局结构（头部 / 内容 / 脚本 区分）</h3>
+                <table>
+                    <tr><th style="width:16%">区域</th><th>内容</th></tr>
+                    <tr><td>头部 Header</td><td>Logo、主导航（首页/分区/排行榜/动态）、搜索框、登录按钮或用户头像、投稿入口</td></tr>
+                    <tr><td>内容 Content</td><td>各功能页面主体，卡片式布局，图文混排</td></tr>
+                    <tr><td>脚本 Script</td><td>Vue 组件逻辑、Axios 请求、弹幕渲染、地图初始化、交互事件</td></tr>
+                    <tr><td>底部 Footer</td><td>站点信息、友情链接、备案信息</td></tr>
+                </table>
+            </div>
+            <div class="grid grid-3">
+                <div class="card"><h3>首页</h3><p class="muted">轮播 Banner、分区入口、视频卡片网格，悬停显示播放量/弹幕数。</p></div>
+                <div class="card"><h3>视频播放页</h3><p class="muted">左侧播放器+弹幕层，右侧推荐列表，下方UP主信息、互动栏、评论区。</p></div>
+                <div class="card"><h3>登录/注册页</h3><p class="muted">表单校验、密码可见切换、错误提示，Element Plus 组件。</p></div>
+                <div class="card"><h3>个人中心</h3><p class="muted">资料卡片、我的订单、我的收藏、观看历史。</p></div>
+                <div class="card"><h3>订单管理页</h3><p class="muted">Element Plus 表格 + 搜索筛选 + 新增/编辑弹窗 + 导出按钮。</p></div>
+                <div class="card"><h3>分区/搜索页</h3><p class="muted">按分区筛选视频，关键词搜索结果列表。</p></div>
+                <div class="card"><h3>投稿上传页</h3><p class="muted">视频文件+封面+分区表单，multiparty 提交，后端 FFmpeg 切片后入库。</p></div>
+            </div>
+            <div class="notice pink">配色方案：主色 B站粉 <code class="inline-code">#FB7299</code>，辅助色科技蓝 <code class="inline-code">#00AEEC</code>，背景浅灰 <code class="inline-code">#F6F7F8</code>，卡片白底圆角阴影，整体年轻活泼且与视频主题呼应。</div>
+        </section>
+
+        <!-- 六 -->
+        <section id="db">
+            <div class="sec-title"><span class="num">6</span>数据库设计（初稿）</div>
+            <div class="card">
+                <table>
+                    <tr><th>表名</th><th>主要字段</th><th>说明</th></tr>
+                    <tr><td>users</td><td>id, username, password(md5), email, role, avatar, created_at</td><td>用户与管理员，密码 md5-node 加密</td></tr>
+                    <tr><td>categories</td><td>id, name, icon, sort</td><td>视频分区</td></tr>
+                    <tr><td>videos</td><td>id, title, description, cover, source_url, m3u8_url, category_id, user_id, views, danmaku_count, created_at</td><td>视频信息；m3u8_url 为用户上传后 FFmpeg 切片生成</td></tr>
+                    <tr><td>comments</td><td>id, video_id, user_id, content, parent_id, likes, created_at</td><td>评论与回复</td></tr>
+                    <tr><td>danmaku</td><td>id, video_id, user_id, content, time_point, color, mode</td><td>弹幕</td></tr>
+                    <tr><td>orders</td><td>id, order_no, user_id, target_id, type(paid/coina/vip), amount, status, remark, created_at</td><td>付费视频 / 充电 / 大会员影视订单</td></tr>
+                    <tr><td>interactions</td><td>id, user_id, video_id, type(like/coin/favorite)</td><td>用户互动</td></tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- 七 -->
+        <section id="third">
+            <div class="sec-title"><span class="num">7</span>第三方功能规划</div>
+            <div class="grid grid-2">
+                <div class="feature"><h4>高德地图 API</h4><p class="muted">在视频详情页展示拍摄地点标记，提供"同城视频"入口，点击地图坐标筛选附近视频。</p></div>
+                <div class="feature blue"><h4>Excel 导出（SheetJS）</h4><p class="muted">订单管理页一键导出订单明细为 xlsx，包含订单号、用户、金额、状态、时间。</p></div>
+                <div class="feature green"><h4>PDF 生成（jsPDF）</h4><p class="muted">生成热门视频榜单 PDF 与订单统计报表，供报告"实验结果"章节配图使用。</p></div>
+                <div class="feature orange"><h4>Word 生成（docx）</h4><p class="muted">将项目信息按实验报告格式生成 Word 草稿，辅助报告撰写。</p></div>
+            </div>
+        </section>
+
+        <!-- 八 -->
+        <section id="phases">
+            <div class="sec-title"><span class="num">8</span>开发阶段规划</div>
+            <div class="card">
+                <div class="timeline">
+                    <div class="phase"><h4>阶段一：环境搭建与命名规范</h4><p>创建项目目录、配置 package.json、安装依赖、确定命名；建立 ai-records 记录体系。</p></div>
+                    <div class="phase"><h4>阶段二：数据库与后端 API</h4><p>用 express-generator 生成骨架，mysql 模块建表连接，md5-node 密码加密，express-session 登录鉴权，morgan 日志，cookie-parser/body-parser/http-errors/serve-favicon 集成，实现用户/视频/订单/弹幕接口。</p></div>
+                    <div class="phase"><h4>阶段三：前端框架与页面布局</h4><p>Vue 3 路由与布局搭建，Element Plus 集成，头部/内容/脚本分区，首页、分区页、投稿上传页。</p></div>
+                    <div class="phase"><h4>阶段四：视频核心功能与上传切片</h4><p>hls.js 播放器、弹幕渲染与发送、评论、点赞投币收藏、搜索、个人中心；multiparty 接收视频/封面上传，ffmpeg-static 切片生成 m3u8+ts 入库。</p></div>
+                    <div class="phase"><h4>阶段五：订单系统与第三方功能</h4><p>time-stamp 生成订单号、moment 格式化时间，订单增删改查；高德地图、Excel(SheetJS)、PDF(jsPDF)、Word(docx) 四项功能集成；PM2 部署演示。</p></div>
+                    <div class="phase"><h4>阶段六：测试与文档</h4><p>编写单元测试与接口测试，记录测试过程，完善代码注释。</p></div>
+                    <div class="phase"><h4>阶段七：报告撰写与交付打包</h4><p>按模板填写实验报告，图文并茂；整理源码目录，确认 AI 记录完整，按要求命名提交。</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 九 -->
+        <section id="airecord">
+            <div class="sec-title"><span class="num">9</span>AI 使用记录方案</div>
+            <div class="card">
+                <p>按照老师要求，建立 <code class="inline-code">ai-records/</code> 目录，所有 md 文件随源码一起上传。</p>
+                <pre>ai-records/
+├── 00-AI模型信息.md          # 模型：Tencent Hunyuan Hy；工具：CodeBuddy IDE；使用环节
+├── 01-全部md输出清单.md       # 编号 | 文件 | 时间 | 用途 | 对话轮次
+├── 02-原始输出存档/           # 每次 md 输出的原始副本，不修改
+│   ├── 20261207-01-要求梳理.md
+│   └── 20261207-02-项目规划.md
+├── 03-输出修改对照.md         # AI 原始内容 → 修改后内容 → 修改人 → 原因
+└── 04-bug交互全过程.md        # 现象/报错 → 提问原话 → AI方案 → 修复 → 验证 → 状态</pre>
+                <p class="muted">执行原则：每轮对话产生的 md 输出立即存档；遇到 bug 当场记录；不事后补记。</p>
+            </div>
+        </section>
+
+        <!-- 十 -->
+        <section id="report">
+            <div class="sec-title"><span class="num">10</span>实验报告撰写计划</div>
+            <div class="card">
+                <table>
+                    <tr><th style="width:22%">报告章节</th><th>计划内容</th></tr>
+                    <tr><td>封面</td><td>学年学期、课程名称、专业、班级、姓名、学号、指导教师徐永哲、工学院、日期</td></tr>
+                    <tr><td>一、实验目的</td><td>抄录模板要求并概括项目目标</td></tr>
+                    <tr><td>二、实验内容和要求</td><td>逐条列出评分点与环境、功能要求</td></tr>
+                    <tr><td>三、实验环境</td><td>操作系统、Node.js、Vue 3、Express、MySQL、IDE、浏览器</td></tr>
+                    <tr><td>四、实验方法和步骤</td><td>按八个开发阶段详述，配关键代码截图与说明</td></tr>
+                    <tr><td>五、实验结果</td><td>各页面运行截图、功能演示、测试结果、第三方功能效果</td></tr>
+                    <tr><td>六、实验总结</td><td>收获、遇到的问题与解决、不足之处、改进方向</td></tr>
+                    <tr><td>附：测试与 AI 记录</td><td>单元测试结果、测试软件开发过程、AI 全过程 md 说明</td></tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- 十一 -->
+        <section id="pending">
+            <div class="sec-title"><span class="num">11</span>待确认事项</div>
+            <div class="card">
+                <table>
+                    <tr><th style="width:30%">事项</th><th>用途</th><th>状态</th></tr>
+                    <tr><td>专业、班级、姓名、学号</td><td>报告封面、文件命名</td><td><span class="tag gray">用户自行填写</span></td></tr>
+                    <tr><td>实验时间、地点、学时</td><td>报告实验信息表</td><td><span class="tag gray">用户自行填写</span></td></tr>
+                    <tr><td>项目名称</td><td>页面 Logo、报告标题 → girigiri</td><td><span class="tag green">已确认</span></td></tr>
+                    <tr><td>订单类型</td><td>付费视频 / 充电 / 大会员专属影视订阅</td><td><span class="tag green">已确认</span></td></tr>
+                    <tr><td>视频素材来源</td><td>公开测试视频填充</td><td><span class="tag green">已确认</span></td></tr>
+                    <tr><td>视频分片方案</td><td>HLS（.ts + .m3u8）+ 方案 C 后端 FFmpeg 切片，已验证可行</td><td><span class="tag green">已确认</span></td></tr>
+                </table>
+            </div>
+            <div class="notice blue">下一步：确定视频分片方案后，开始阶段一（环境搭建 + ai-records 建立），然后再进入业务代码编写。</div>
+        </section>
+
+        <div class="footer">Web开发技术综合实训 · 项目规划文档 · 生成于 2026-12-07</div>
+    </main>
+</div>
+
+</body>
+</html>

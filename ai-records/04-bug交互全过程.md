@@ -54,3 +54,31 @@
 - **实际修复**：`num = re.search(r'(\d+)', s).group(1); texts.append('[slide ' + num + '] ' + line)`。
 - **验证**：脚本重新运行成功，提取 147190 字符。
 - **状态**：已解决。
+
+## 8. git push 卡住（大文件 + 网络）
+- **现象**：`git push -u origin main` 多次被放到后台，仓库 API 显示 size 始终 0 KB，多个 git 进程挂起。
+- **用户交互**：用户发现没挂梯子，启动 Steam++ 后重试，仍卡住（git 未走代理）。
+- **AI 方案**：终止 git 进程，改用 GitHub REST API（Contents API + Release Assets）直连上传。
+- **实际修复**：Python 脚本通过 API 逐个上传文件；大文件（课程ppt.zip 97MB、两个安装包）通过 Release Assets 上传。
+- **验证**：仓库根目录 6 项、ai-records 7 项、Release 3 个附件全部确认。
+- **状态**：已解决。
+
+## 9. PowerShell 脚本中文路径失效
+- **现象**：`upload_github.ps1` 只上传了英文文件名，中文文件（要求.txt、ai-records 等）全部 MISS。
+- **原因**：PowerShell 5.1 读取 UTF-8 无 BOM 脚本时中文路径乱码。
+- **AI 方案**：改用 Python 脚本（UTF-8 原生支持）通过 API 上传。
+- **验证**：`upload_github.py` 成功上传全部中文文件名文件。
+- **状态**：已解决。
+
+## 10. API 更新文件 422 错误
+- **现象**：`PUT /contents/...` 更新已存在文件返回 `HTTP 422: Unprocessable Entity`。
+- **原因**：GitHub Contents API 更新文件必须带当前文件的 SHA。
+- **AI 方案**：先 GET 获取当前 SHA，再 PUT 时带上 `sha` 字段。
+- **验证**：`sync_two.py` 成功更新总结与清单。
+- **状态**：已解决。
+
+## 11. Release 中文附件名被 GitHub 自动改写
+- **现象**：上传 `课程ppt.zip` 后 GitHub 显示为 `ppt.zip`，用 PATCH 改名仍返回 `ppt.zip`。
+- **原因**：GitHub Release Assets 会自动将非 ASCII 文件名转为 ASCII。
+- **AI 方案**：不强行改名，在 Release 描述中注明 `ppt.zip` 即课程课件打包（52 个 PPT）。
+- **状态**：已解决（接受平台行为）。

@@ -82,3 +82,60 @@
 - **原因**：GitHub Release Assets 会自动将非 ASCII 文件名转为 ASCII。
 - **AI 方案**：不强行改名，在 Release 描述中注明 `ppt.zip` 即课程课件打包（52 个 PPT）。
 - **状态**：已解决（接受平台行为）。
+
+## 12. git clone 报 SSL certificate problem
+- **现象/报错**：`fatal: unable to access 'https://github.com/veznan69/girigiri-video-platform.git/': SSL certificate problem: unable to get local issuer certificate`
+- **场景**：2026-12-08 接手后用 Token 克隆仓库到 `c:/Users/admin/Desktop/shiyanbaog/girigiri-video-platform`。
+- **决策**：AI 自主调整。
+- **AI 方案**：改用 `-c http.sslBackend=schannel`，让 Git 使用 Windows 证书存储替代默认 OpenSSL 证书链；输出中对 Token 做 `***` 掩码。
+- **实际修复**：`git -c http.sslBackend=schannel clone https://<TOKEN>@github.com/veznan69/girigiri-video-platform.git`；克隆成功后 `git remote set-url origin` 改为不含 Token 的 HTTPS 地址。
+- **验证**：克隆成功，最新提交 `2d70fc3 update bug records`；`git remote -v` 确认无 Token。
+- **状态**：已解决。
+
+## 13. pandoc 再次缺失（复现）
+- **现象/报错**：`pandoc : 无法将"pandoc"项识别为 cmdlet`。
+- **场景**：2026-12-08 读取 `C:\Users\admin\Downloads\Web开发技术综合实训 综合实验报告.docx` 模板。
+- **决策**：AI 自主调整。
+- **AI 方案**：沿用第 1 条方案，用 Python 标准库 `zipfile` + `re` + `html.unescape` 提取 `word/document.xml`；因 PowerShell 控制台 GBK 乱码，将文本写入 UTF-8 临时文件后再读取。
+- **验证**：完整读到封面、实验目的、评分点、六章结构。
+- **状态**：已解决（复现，处理方案不变）。
+
+## 14. GitHub Token 在对话中暴露
+- **现象**：用户在消息中直接给出明文 Token（`ghp_…`）。
+- **决策**：AI 安全提示。
+- **AI 方案**：克隆时对输出做掩码；克隆后立即将 remote URL 改回不含 Token 的 HTTPS 地址；提醒用户尽快在 GitHub 设置中吊销并重新生成 Token。
+- **状态**：已提示用户，待用户处理。
+
+## 15. npm install 安装 ffmpeg-static 失败
+- **现象/报错**：`Error: unable to verify the first certificate; if the root CA is installed locally, try running Node.js with --use-system-ca`（`UNABLE_TO_VERIFY_LEAF_SIGNATURE`）。
+- **AI 方案**：设置 `$env:NODE_OPTIONS='--use-system-ca'` 后重试安装。
+- **新增现象**：npm 11 提示 `install-scripts 5 packages have install scripts not yet covered by allowScripts`，esbuild / ffmpeg-static 安装脚本未执行。
+- **实际修复**：`npm install-scripts approve esbuild ffmpeg-static core-js vue-demi`，再执行 `npm rebuild esbuild ffmpeg-static`。
+- **验证**：`require('ffmpeg-static')` 返回本机 `node_modules\ffmpeg-static\ffmpeg.exe`；`npm run build` 成功。
+- **状态**：已解决。
+
+## 16. Vitest 认证测试 mock 参数为空
+- **现象/报错**：`TypeError: Cannot read properties of undefined (reading 'startsWith')`。
+- **场景**：`tests/api/auth.test.js` 的 mock 直接调用 `sql.startsWith(...)`，但 mock 被无参调用一次。
+- **实际修复**：改为 `String(args[0] || '').startsWith(...)`，orders 测试同样用 `String(sql)` 保护。
+- **验证**：`npm test` 输出 `Test Files 3 passed (3)`、`Tests 13 passed (13)`。
+- **状态**：已解决。
+
+## 17. docx validate.py 校验环境缺失
+- **现象/报错**：Python 3.7 执行 `scripts/office/validate.py` 报 `SyntaxError: invalid syntax`（match 语句）；Python 3.13 报 `ModuleNotFoundError: No module named 'defusedxml'`，安装后报缺 `lxml`；补齐后报 `'gbk' codec can't decode byte 0x9a ...`。
+- **AI 方案**：用 `py -3.13 -m pip install defusedxml lxml`，并以 `$env:PYTHONUTF8='1'` 强制 UTF-8 模式运行校验。
+- **验证**：`All validations PASSED!`，段落数 0 → 21。
+- **状态**：已解决。
+
+## 18. 前端 Axios 拦截器返回层级错误
+- **现象**：浏览器首页显示“共 0 个视频”、分区按钮无文字；接口请求实际均为 200。
+- **原因**：拦截器 `return response.data` 把 `{ success, message, data }` 整个信封返回，而页面代码读取 `data.list` / `data.video`。
+- **AI 方案**：改为 `return response.data?.data`；导出文件 `responseType: 'blob'` 时仍返回 `response.data`。
+- **验证**：重新构建、13 项测试通过；浏览器首页显示 2 个视频、4 个分区，详情页/订单页/投稿页均正常渲染，登录表单提交后跳转首页。
+- **状态**：已解决。
+
+## 19. 本机 MySQL 凭证与规划默认值不一致
+- **现象**：`mysql -uroot -proot -e "SELECT 1"` 与 `mysql -uroot -e "SELECT 1"` 均返回 `ERROR 1045 (28000): Access denied for user 'root'@'localhost'`。
+- **影响**：无法用真实数据库初始化 `db/schema.sql` 与 `db/seed.sql`，浏览器验证阶段改用 playwright 路由 mock API。
+- **AI 方案**：保持代码中默认 root/root 与 `.env.example` 模板不变；向用户索取真实 MySQL 凭证或让用户自行配置后再执行 `npm run db:init`。
+- **状态**：待用户提供凭证。

@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --giri-pink: #FB7299;
+  --giri-deep: #E85B82;
+  --giri-blue: #00AEEC;
+  --giri-dark: #18191C;
+  --giri-gray: #61666D;
+  --giri-light: #F6F7F8;
+}
+
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--giri-light); color: var(--giri-dark); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #d8dce0; border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@layer components {
+  .giri-card {
+    @apply bg-white border border-giri-border rounded-card shadow-card;
+  }
+  .giri-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white font-semibold bg-gradient-to-r from-giri-pink to-giri-deep shadow-float cursor-pointer transition hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0;
+  }
+  .giri-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-giri-border bg-white text-giri-gray cursor-pointer transition hover:border-giri-pink hover:text-giri-pink;
+  }
+  .giri-tag {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-50 text-giri-deep;
+  }
+  .giri-section-title {
+    @apply text-2xl font-bold tracking-wide;
+  }
+  .giri-muted {
+    @apply text-sm text-giri-gray;
+  }
+}
+
+.hero-gradient {
+  background: linear-gradient(120deg, #FB7299 0%, #ff9bb8 45%, #00AEEC 130%);
+}
+
+.glass {
+  background: rgba(255, 255, 255, .88);
+  backdrop-filter: blur(12px);
+}
+
+.dm-scroll {
+  animation: dm-scroll 8s linear forwards;
+}
+
+@keyframes dm-scroll {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-100%); }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.float-soft { animation: float-soft 5s ease-in-out infinite; }

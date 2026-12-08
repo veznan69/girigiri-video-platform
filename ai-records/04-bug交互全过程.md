@@ -137,5 +137,6 @@
 ## 19. 本机 MySQL 凭证与规划默认值不一致
 - **现象**：`mysql -uroot -proot -e "SELECT 1"` 与 `mysql -uroot -e "SELECT 1"` 均返回 `ERROR 1045 (28000): Access denied for user 'root'@'localhost'`。
 - **影响**：无法用真实数据库初始化 `db/schema.sql` 与 `db/seed.sql`，浏览器验证阶段改用 playwright 路由 mock API。
-- **AI 方案**：保持代码中默认 root/root 与 `.env.example` 模板不变；向用户索取真实 MySQL 凭证或让用户自行配置后再执行 `npm run db:init`。
-- **状态**：待用户提供凭证。
+- **AI 方案**：用户提供密码后写入本地 `.env`（已忽略，不入库），改用 `mysql --default-character-set=utf8mb4 -e "SOURCE ..."` 执行 SQL 文件，避开 PowerShell 管道编码问题。
+- **验证**：7 张表创建成功；种子数据 3 用户 / 6 视频 / 4 订单；后端真实接口 `/api/videos/categories`、`/api/videos`、登录与 `/api/orders` 均返回 200。
+- **状态**：已解决。

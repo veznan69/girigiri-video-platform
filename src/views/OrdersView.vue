@@ -94,10 +94,10 @@ onMounted(load)
 </script>
 
 <template>
-  <section class="max-w-[1280px] mx-auto px-5 py-10">
+  <section class="giri-container py-8">
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
       <div>
-        <h1 class="text-3xl font-black flex items-center gap-3"><ShoppingBag :size="28" class="text-giri-pink" />订单管理</h1>
+        <h1 class="text-2xl font-black flex items-center gap-3"><ShoppingBag :size="28" class="text-giri-pink" />订单管理</h1>
         <p class="giri-muted mt-1">付费视频、创作者充电与大会员影视订单的统一管理</p>
       </div>
       <div class="flex flex-wrap gap-2">

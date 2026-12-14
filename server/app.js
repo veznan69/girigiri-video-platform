@@ -42,6 +42,12 @@ if (existsSync(faviconPath)) {
   app.use(favicon(faviconPath))
 }
 
+app.use(express.static(config.publicDir, {
+  setHeaders(res) {
+    res.setHeader('Access-Control-Allow-Origin', '*')
+  }
+}))
+
 app.use('/hls', express.static(config.hlsDir, {
   setHeaders(res, filePath) {
     if (filePath.endsWith('.m3u8')) res.setHeader('Content-Type', 'application/vnd.apple.mpegurl')

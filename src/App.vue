@@ -1,12 +1,12 @@
 <script setup>
-import AppHeader from './components/AppHeader.vue'
+import BannerArea from './components/BannerArea.vue'
 import AppFooter from './components/AppFooter.vue'
 </script>
 
 <template>
-  <div class="min-h-screen bg-giri-light text-giri-dark font-sans">
-    <AppHeader />
-    <main class="pt-[66px] min-h-[calc(100vh-150px)]">
+  <div class="min-h-screen flex flex-col bg-giri-bg text-giri-dark font-sans">
+    <BannerArea />
+    <main class="flex-1">
       <RouterView v-slot="{ Component }">
         <Transition name="page" mode="out-in">
           <component :is="Component" />

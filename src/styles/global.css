@@ -9,10 +9,15 @@
   --giri-dark: #18191C;
   --giri-gray: #61666D;
   --giri-light: #F6F7F8;
+  --giri-bg: #F1F2F3;
+  --giri-subtle: #9499A0;
+  --giri-container: 1280px;
+  --giri-cover-ratio: 56.25%;
+  --giri-radius: 6px;
 }
 
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--giri-light); color: var(--giri-dark); }
+body { margin: 0; background: var(--giri-bg); color: var(--giri-dark); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: #d8dce0; border-radius: 999px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -22,10 +27,10 @@ body { margin: 0; background: var(--giri-light); color: var(--giri-dark); }
     @apply bg-white border border-giri-border rounded-card shadow-card;
   }
   .giri-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white font-semibold bg-gradient-to-r from-giri-pink to-giri-deep shadow-float cursor-pointer transition hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-white font-semibold bg-gradient-to-r from-giri-pink to-giri-deep shadow-card cursor-pointer transition hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0;
   }
   .giri-btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-giri-border bg-white text-giri-gray cursor-pointer transition hover:border-giri-pink hover:text-giri-pink;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-giri-border bg-white text-giri-gray cursor-pointer transition hover:border-giri-pink hover:text-giri-pink;
   }
   .giri-tag {
     @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-50 text-giri-deep;
@@ -35,6 +40,29 @@ body { margin: 0; background: var(--giri-light); color: var(--giri-dark); }
   }
   .giri-muted {
     @apply text-sm text-giri-gray;
+  }
+  .giri-container {
+    @apply max-w-[1280px] mx-auto px-5;
+  }
+  .giri-video-card {
+    @apply block bg-white rounded-lg border border-giri-border overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-card;
+  }
+  .giri-channel-pill {
+    @apply px-3 py-2 rounded-lg bg-giri-light text-sm text-giri-dark transition hover:text-giri-pink hover:bg-pink-50;
+  }
+  .giri-channel-pill.is-active {
+    @apply bg-giri-pink text-white hover:text-white hover:bg-giri-deep;
+  }
+  .giri-icon-entry {
+    @apply flex flex-col items-center gap-1 text-xs leading-tight whitespace-nowrap text-giri-gray transition hover:text-giri-pink;
+  }
+  .giri-placeholder {
+    @apply opacity-45 grayscale cursor-not-allowed;
+  }
+  .giri-skeleton {
+    background: linear-gradient(90deg, #f1f2f3 25%, #e6e8eb 37%, #f1f2f3 63%);
+    background-size: 400% 100%;
+    animation: giri-shimmer 1.2s ease-in-out infinite;
   }
 }
 
@@ -62,3 +90,8 @@ body { margin: 0; background: var(--giri-light); color: var(--giri-dark); }
 }
 
 .float-soft { animation: float-soft 5s ease-in-out infinite; }
+
+@keyframes giri-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}

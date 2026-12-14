@@ -140,3 +140,35 @@
 - **AI 方案**：用户提供密码后写入本地 `.env`（已忽略，不入库），改用 `mysql --default-character-set=utf8mb4 -e "SOURCE ..."` 执行 SQL 文件，避开 PowerShell 管道编码问题。
 - **验证**：7 张表创建成功；种子数据 3 用户 / 6 视频 / 4 订单；后端真实接口 `/api/videos/categories`、`/api/videos`、登录与 `/api/orders` 均返回 200。
 - **状态**：已解决。
+
+## 20. GitHub Token 在 2026-12-14 再次明文出现
+- **现象**：用户在本会话再次提供与 2026-12-08 相同的 GitHub Personal Access Token。
+- **影响**：命令中虽用变量并在输出中掩码，但 Token 仍出现在对话上下文；克隆后已把 remote 改回不含 Token 的 HTTPS 地址，仓库内仅存在打码的 `ghp_…` 文字，无完整 Token。
+- **AI 方案**：仅用一次性 URL 携带 Token；克隆后立即 `git remote set-url origin` 清理；扫描仓库确认无完整 Token；最终回复不回显 Token。
+- **状态**：技术痕迹已清理；凭证轮换仍待用户处理（旧 Token 应视为已泄露）。
+
+## 21. 种子数据中文编码导致导入失败
+- **现象**：执行 `mysql -uroot -proot girigiri < db/seed.sql` 报 `ERROR 1366 (HY000): Incorrect string value '\x80\xE6...' for column 'name' at row 5`。
+- **原因**：mysql 客户端默认字符集非 utf8mb4，中文标题无法写入；首次失败还留下部分数据，重导时报 `Duplicate entry 'admin'`。
+- **AI 方案**：先 `DROP DATABASE IF EXISTS girigiri`，再用 `mysql --default-character-set=utf8mb4` 依次导入 `schema.sql` 与 `seed.sql`。
+- **验证**：导入成功，统计为 3 用户 / 6 视频 / 4 订单；前端接口返回真实数据。
+- **状态**：已解决。
+
+## 22. ffmpeg-static 二进制无法在当前系统执行
+- **现象**：`npm run demo:hls` 打印“完成”，但退出码为 1，`server/public/hls/demo/` 为空；直接执行 `node_modules/ffmpeg-static/ffmpeg.exe` 报“指定的可执行文件不是此操作系统平台的有效应用程序”，Git Bash 报 `Exec format error`。
+- **检查**：文件约 72 MB，头部为有效 `MZ` / `PE`，machine 为 `0x8664`，系统架构为 AMD64；仍无法运行，疑似该二进制下载损坏或不兼容当前系统。
+- **影响**：演示 HLS 切片未生成，视频详情页本地 `.m3u8` 播放会失败；首页展示、订单、登录等功能不受影响。
+- **状态**：未解决；可重新安装/替换 ffmpeg-static 或改用系统 FFmpeg 后重试。
+
+## 23. Vitest 默认模式临时文件写入被拒
+- **现象**：`npm test` 默认模式下测试用例均通过，但 Vitest 报 `EPERM: operation not permitted, open ...ssr\40b9...`，退出码为 1；把 `TEMP/TMP/TMPDIR` 改到工作区 `.tmp` 后仍出现。
+- **影响**：默认命令不能作为干净的验证结果，容易造成“测试失败”的误判。
+- **AI 方案**：改用 `npm test -- --pool=forks --fileParallelism=false`，避开 SSR 临时文件写入路径。
+- **验证**：`Test Files 3 passed (3)`、`Tests 13 passed (13)`，退出码 0。
+- **状态**：已绕过；属于本机沙箱/Vitest 临时文件环境问题，与业务代码无关。
+
+## 24. 视频无法播放：m3u8 切片不存在
+- **现象**：所有视频详情页播放器无法加载，接口返回的 `m3u8_url` 均为 `/hls/demo/index.m3u8`，但该路径因 ffmpeg 无法执行而没有生成实际切片。
+- **AI 方案**：不再依赖失效 HLS；下载 MDN CC0 示例视频到 `server/public/test-sample.mp4`，后端增加 public 静态路由，种子与当前数据库 `source_url` 改为 `/test-sample.mp4`、`m3u8_url` 清空。
+- **验证**：`HEAD /test-sample.mp4` 返回 200、`Content-Type: video/mp4`、`Content-Length: 1128375`；播放器按 `m3u8_url || source_url` 回退到 MP4。
+- **状态**：已绕过；ffmpeg-static 本身仍不可用（见第 22 条），但不再影响播放。

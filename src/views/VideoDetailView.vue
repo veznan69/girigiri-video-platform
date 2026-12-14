@@ -4,12 +4,15 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import Hls from 'hls.js'
 import moment from 'moment'
-import { Heart, Coins, Star, Share2, MessageCircle, ThumbsUp } from 'lucide-vue-next'
+import { MessageCircle, ThumbsUp } from 'lucide-vue-next'
 import { api } from '../api'
 import { useUserStore } from '../stores'
-import VideoCard from '../components/VideoCard.vue'
 import DanmakuLayer from '../components/DanmakuLayer.vue'
-import AmapPanel from '../components/AmapPanel.vue'
+import VideoTitleBar from '../components/VideoTitleBar.vue'
+import InteractionBar from '../components/InteractionBar.vue'
+import UpInfoCard from '../components/UpInfoCard.vue'
+import DanmakuListPanel from '../components/DanmakuListPanel.vue'
+import RelatedList from '../components/RelatedList.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,6 +25,7 @@ const currentTime = ref(0)
 const commentText = ref('')
 const loading = ref(true)
 const videoEl = ref(null)
+const autoplay = ref(false)
 let hls = null
 
 const formatTime = (value) => moment(value).fromNow()
@@ -105,50 +109,54 @@ async function toggleInteraction(type) {
   ElMessage.success(result?.message || '操作成功')
 }
 
+function seek(time) {
+  if (!videoEl.value) return
+  videoEl.value.currentTime = Number(time) || 0
+  currentTime.value = videoEl.value.currentTime
+}
+
+function goRelated(id) {
+  router.push(`/video/${id}`)
+}
+
+function onVideoEnded() {
+  if (autoplay.value && related.value.length) goRelated(related.value[0].id)
+}
+
 onMounted(loadAll)
 onBeforeUnmount(() => hls?.destroy())
 </script>
 
 <template>
-  <section v-if="loading" class="max-w-[1280px] mx-auto px-5 py-20 text-center text-giri-gray">视频加载中...</section>
-  <section v-else-if="video" class="max-w-[1280px] mx-auto px-5 py-8 grid lg:grid-cols-[1fr_320px] gap-6">
-    <div>
+  <section v-if="loading" class="giri-container py-20 text-center text-giri-subtle">视频加载中...</section>
+  <section v-else-if="video" class="giri-container py-5 grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6">
+    <div class="min-w-0">
+      <VideoTitleBar :video="video" />
+
       <DanmakuLayer :list="danmakuList" :current-time="currentTime" @send="sendDanmaku">
         <video ref="videoEl" controls playsinline preload="metadata"
-          class="w-full h-full object-contain" @timeupdate="currentTime = $event.target.currentTime" />
+          class="w-full h-full object-contain" @timeupdate="currentTime = $event.target.currentTime" @ended="onVideoEnded" />
       </DanmakuLayer>
 
-      <div class="giri-card p-6 mt-5">
-        <h1 class="text-2xl font-bold mb-3">{{ video.title }}</h1>
-        <div class="flex flex-wrap items-center gap-4 giri-muted mb-5">
-          <span>UP主：{{ video.uploader }}</span>
-          <span>{{ video.views }} 次播放</span>
-          <span>{{ video.danmaku_count }} 条弹幕</span>
-          <span>{{ formatTime(video.created_at) }}</span>
-        </div>
-        <p class="leading-7 text-giri-gray mb-6">{{ video.description || '这个视频暂时没有简介。' }}</p>
-        <div class="flex flex-wrap gap-3">
-          <button type="button" class="giri-btn-ghost" @click="toggleInteraction('like')"><Heart :size="17" />点赞</button>
-          <button type="button" class="giri-btn-ghost" @click="toggleInteraction('coin')"><Coins :size="17" />投币</button>
-          <button type="button" class="giri-btn-ghost" @click="toggleInteraction('favorite')"><Star :size="17" />收藏</button>
-          <button type="button" class="giri-btn-ghost" @click="toggleInteraction('share')"><Share2 :size="17" />分享</button>
-        </div>
+      <div class="bg-white border border-giri-border rounded-lg mt-4 p-4">
+        <InteractionBar @interact="toggleInteraction" />
+        <p class="leading-7 text-giri-gray pt-3 border-t border-giri-border">{{ video.description || '这个视频暂时没有简介。' }}</p>
       </div>
 
-      <div class="giri-card p-6 mt-5">
-        <h2 class="text-xl font-bold mb-5 flex items-center gap-2"><MessageCircle :size="20" class="text-giri-pink" />评论 {{ comments.length }}</h2>
+      <div class="bg-white border border-giri-border rounded-lg mt-4 p-5">
+        <h2 class="text-lg font-bold mb-5 flex items-center gap-2"><MessageCircle :size="19" class="text-giri-pink" />评论 {{ comments.length }}</h2>
         <div class="flex gap-3 mb-6">
           <el-input v-model="commentText" placeholder="发表一条友善的评论..." @keyup.enter="postComment" />
-          <el-button type="primary" class="!bg-giri-pink !border-giri-pink" @click="postComment">发布</el-button>
+          <el-button type="primary" class="!bg-giri-pink !border-giri-pink !rounded-lg" @click="postComment">发布</el-button>
         </div>
-        <div v-if="!comments.length" class="text-center py-10 giri-muted">还没有评论，来做第一个吧</div>
+        <div v-if="!comments.length" class="text-center py-10 text-giri-subtle">还没有评论，来做第一个吧</div>
         <div v-else class="space-y-5">
           <div v-for="item in comments" :key="item.id" class="flex gap-3">
             <div class="w-10 h-10 rounded-full bg-pink-100 text-giri-deep grid place-items-center font-bold shrink-0">{{ item.username?.charAt(0).toUpperCase() }}</div>
             <div class="flex-1">
-              <p class="font-semibold text-sm">{{ item.username }} <span class="giri-muted font-normal ml-2">{{ formatTime(item.created_at) }}</span></p>
+              <p class="font-semibold text-sm"><RouterLink :to="`/user/${item.user_id}`" class="hover:text-giri-pink">{{ item.username }}</RouterLink> <span class="text-giri-subtle font-normal ml-2">{{ formatTime(item.created_at) }}</span></p>
               <p class="mt-1 text-giri-dark">{{ item.content }}</p>
-              <button type="button" class="flex items-center gap-1 text-xs giri-muted mt-2 hover:text-giri-pink" @click="likeComment(item.id)">
+              <button type="button" class="flex items-center gap-1 text-xs text-giri-subtle mt-2 hover:text-giri-pink" @click="likeComment(item.id)">
                 <ThumbsUp :size="13" />{{ item.likes }}
               </button>
             </div>
@@ -157,14 +165,10 @@ onBeforeUnmount(() => hls?.destroy())
       </div>
     </div>
 
-    <aside class="space-y-5">
-      <AmapPanel :location="video.location" :latitude="video.latitude" :longitude="video.longitude" />
-      <div class="giri-card p-5">
-        <h3 class="font-bold mb-4">相关推荐</h3>
-        <div class="space-y-4">
-          <VideoCard v-for="item in related" :key="item.id" :video="item" />
-        </div>
-      </div>
+    <aside class="space-y-4 lg:sticky lg:top-20 self-start">
+      <UpInfoCard :video="video" />
+      <DanmakuListPanel :list="danmakuList" @seek="seek" />
+      <RelatedList :items="related" :autoplay="autoplay" @select="goRelated" @toggle-autoplay="autoplay = $event" />
     </aside>
   </section>
 </template>

@@ -19,6 +19,21 @@ router.get('/', requireAdmin, async (req, res, next) => {
   }
 })
 
+router.get('/:id', async (req, res, next) => {
+  const id = Number(req.params.id)
+  try {
+    const rows = await query('SELECT id, username, avatar, role, created_at FROM users WHERE id = ?', [id])
+    if (!rows.length) return fail(res, '用户不存在', 404)
+    const videos = await query('SELECT id, title, cover, views, created_at FROM videos WHERE user_id = ? ORDER BY created_at DESC LIMIT 20', [id])
+    const comments = await query(`SELECT c.id, c.content, c.video_id, c.created_at, v.title AS video_title
+      FROM comments c LEFT JOIN videos v ON c.video_id = v.id
+      WHERE c.user_id = ? ORDER BY c.created_at DESC LIMIT 20`, [id])
+    return ok(res, { user: rows[0], videos, comments })
+  } catch (error) {
+    return next(error)
+  }
+})
+
 router.put('/:id', requireAuth, async (req, res, next) => {
   const id = Number(req.params.id)
   const current = req.currentUser

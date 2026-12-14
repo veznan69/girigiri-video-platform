@@ -46,7 +46,7 @@ function switchMode(value) {
 </script>
 
 <template>
-  <section class="max-w-[1080px] mx-auto px-5 py-14">
+  <section class="giri-container py-10">
     <div class="giri-card overflow-hidden grid md:grid-cols-2 shadow-float">
       <div class="hero-gradient text-white p-10 hidden md:flex flex-col justify-between">
         <div>
@@ -77,14 +77,10 @@ function switchMode(value) {
           <el-form-item v-if="mode === 'register'" label="确认密码" prop="confirm">
             <el-input v-model="form.confirm" type="password" show-password placeholder="请再次输入密码" size="large" :prefix-icon="Lock" />
           </el-form-item>
-          <el-button type="primary" class="w-full !h-11 !rounded-xl !bg-giri-pink !border-giri-pink" :loading="loading" @click="submit">
+          <el-button type="primary" class="w-full !h-11 !rounded-lg !bg-giri-pink !border-giri-pink" :loading="loading" @click="submit">
             立即{{ mode === 'login' ? '登录' : '注册' }} <ArrowRight :size="16" class="ml-1" />
           </el-button>
         </el-form>
-
-        <p class="text-center text-xs text-giri-gray mt-6">
-          演示账号：admin / admin123（管理员） · demo / demo123（用户）
-        </p>
       </div>
     </div>
   </section>

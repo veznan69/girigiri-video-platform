@@ -30,6 +30,7 @@ export const api = {
     logout: () => http.post('/auth/logout')
   },
   users: {
+    profile: (id) => http.get(`/users/${id}`),
     list: (params) => http.get('/users', { params }),
     update: (id, data) => http.put(`/users/${id}`, data),
     remove: (id) => http.delete(`/users/${id}`)

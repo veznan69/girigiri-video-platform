@@ -83,26 +83,26 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="max-w-[1280px] mx-auto px-5 py-10">
+  <section class="giri-container py-8">
     <div class="mb-8">
-      <h1 class="text-3xl font-black flex items-center gap-3"><UploadCloud :size="30" class="text-giri-pink" />投稿上传</h1>
+      <h1 class="text-2xl font-black flex items-center gap-3"><UploadCloud :size="30" class="text-giri-pink" />投稿上传</h1>
       <p class="giri-muted mt-1">上传视频后将自动使用 FFmpeg 切成 HLS 分片，发布后即可在播放页观看与发送弹幕。</p>
     </div>
 
-    <div class="grid md:grid-cols-[1fr_320px] gap-6">
+    <div class="grid md:grid-cols-[1fr_340px] gap-6">
       <div class="giri-card p-6">
         <el-steps :active="steps.findIndex(step => !step.done()) === -1 ? 3 : steps.findIndex(step => !step.done())" finish-status="success" class="mb-8">
           <el-step v-for="step in steps" :key="step.label" :title="step.label" />
         </el-steps>
 
         <div class="grid sm:grid-cols-2 gap-4 mb-5">
-          <label class="border-2 border-dashed border-giri-border rounded-xl p-6 cursor-pointer hover:border-giri-pink transition block">
+          <label class="border-2 border-dashed border-giri-border rounded-lg p-6 cursor-pointer hover:border-giri-pink transition block">
             <Video :size="28" class="text-giri-pink mb-2" />
             <p class="font-bold">{{ videoFile?.name || '选择视频文件' }}</p>
             <p class="giri-muted mt-1">支持 mp4 / mov / webm，上传后自动切片</p>
             <input type="file" accept="video/*" class="hidden" @change="onVideoChange" />
           </label>
-          <label class="border-2 border-dashed border-giri-border rounded-xl p-6 cursor-pointer hover:border-giri-pink transition block">
+          <label class="border-2 border-dashed border-giri-border rounded-lg p-6 cursor-pointer hover:border-giri-pink transition block">
             <Image :size="28" class="text-giri-blue mb-2" />
             <p class="font-bold">{{ coverFile?.name || '选择封面图片' }}</p>
             <p class="giri-muted mt-1">推荐 16:9 横图，不传则使用默认封面</p>

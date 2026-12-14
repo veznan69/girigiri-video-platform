@@ -60,10 +60,10 @@ onMounted(loadData)
 </script>
 
 <template>
-  <section class="max-w-[1280px] mx-auto px-5 py-10">
+  <section class="giri-container py-8">
     <div class="grid md:grid-cols-[320px_1fr] gap-6">
       <aside class="giri-card p-6 h-fit">
-        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-giri-pink to-giri-blue text-white grid place-items-center text-3xl font-black mb-4">
+        <div class="w-20 h-20 rounded-full bg-gradient-to-br from-giri-pink to-giri-blue text-white grid place-items-center text-3xl font-black mb-4">
           {{ store.displayName.charAt(0).toUpperCase() }}
         </div>
         <h2 class="text-2xl font-bold mb-1">{{ store.displayName }}</h2>
@@ -79,7 +79,7 @@ onMounted(loadData)
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <button v-for="entry in entries" :key="entry.title" type="button" class="giri-card p-5 text-left hover:-translate-y-1 transition hover:shadow-float"
             @click="router.push(entry.to)">
-            <span class="w-10 h-10 rounded-xl bg-gradient-to-br text-white grid place-items-center mb-3" :class="entry.color">
+            <span class="w-10 h-10 rounded-lg bg-gradient-to-br text-white grid place-items-center mb-3" :class="entry.color">
               <component :is="entry.icon" :size="20" />
             </span>
             <span class="block font-bold">{{ entry.title }}</span>
@@ -91,7 +91,7 @@ onMounted(loadData)
             <el-tab-pane label="我的收藏 / 互动" name="favorites">
               <div v-if="!interactions.length" class="text-center py-14 text-giri-gray">还没有互动记录，去首页看看吧</div>
               <div v-else class="space-y-3">
-                <div v-for="item in interactions" :key="item.id" class="flex items-center gap-4 p-3 rounded-xl hover:bg-giri-light">
+                <div v-for="item in interactions" :key="item.id" class="flex items-center gap-4 p-3 rounded-lg hover:bg-giri-light">
                   <img :src="item.cover" :alt="item.title" class="w-28 h-16 object-cover rounded-lg" />
                   <div class="flex-1 min-w-0">
                     <p class="font-semibold truncate">{{ item.title }}</p>

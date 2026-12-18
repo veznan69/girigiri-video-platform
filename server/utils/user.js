@@ -17,6 +17,8 @@ export function toSafeUser(row) {
     email: row.email,
     role: row.role,
     avatar: row.avatar,
+    bio: row.bio || '',
+    banner: row.banner || '',
     createdAt: row.created_at
   }
 }

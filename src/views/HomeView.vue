@@ -78,18 +78,18 @@ onMounted(async () => {
       <ChannelBar :categories="categories" :active-category="filters.category" :active-sort="filters.sort"
         @choose-category="chooseCategory" @choose-sort="chooseSort" />
 
-      <div class="grid grid-cols-12 gap-5 mt-4">
-        <div class="col-span-12 lg:col-span-5 h-full">
+      <div class="grid grid-cols-12 gap-5 mt-4 main-content-grid">
+        <div class="col-span-12 lg:col-span-5 h-full min-h-0">
           <HeroCarousel :videos="videos.slice(0, 5)" />
         </div>
 
-        <div class="col-span-12 lg:col-span-7">
-          <div v-if="loading" class="grid grid-cols-2 lg:grid-cols-3 gap-3">
-            <div v-for="n in 6" :key="n" class="giri-skeleton aspect-[4/3] rounded-lg"></div>
+        <div class="col-span-12 lg:col-span-7 h-full min-h-0">
+          <div v-if="loading" class="grid grid-cols-2 lg:grid-cols-3 grid-rows-2 gap-3 h-full">
+            <div v-for="n in 6" :key="n" class="giri-skeleton rounded-lg"></div>
           </div>
-          <div v-else-if="!videos.length" class="giri-card text-center py-20 text-giri-subtle">没有找到匹配的视频，换个关键词试试吧</div>
-          <div v-else class="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-3">
-            <VideoCard v-for="video in videos.slice(0, 6)" :key="video.id" :video="video" />
+          <div v-else-if="!videos.length" class="giri-card text-center py-20 text-giri-subtle h-full grid place-items-center">没有找到匹配的视频，换个关键词试试吧</div>
+          <div v-else class="grid grid-cols-2 lg:grid-cols-3 grid-rows-2 gap-x-3 gap-y-3 h-full">
+            <VideoCard v-for="video in videos.slice(0, 6)" :key="video.id" :video="video" fill />
           </div>
         </div>
       </div>
@@ -102,3 +102,16 @@ onMounted(async () => {
     </div>
   </section>
 </template>
+
+<style scoped>
+/* 让轮播与两排卡片共同填满首屏剩余高度：视口高 - banner(120) - 频道栏区(约 130) - 页脚(109) - 内边距(32) */
+.main-content-grid {
+  height: calc(100vh - 391px);
+  min-height: 360px;
+  max-height: 680px;
+}
+@media (max-width: 1023px) {
+  /* 窄屏时轮播与卡片改为上下堆叠，恢复内容自然高度 */
+  .main-content-grid { height: auto; }
+}
+</style>

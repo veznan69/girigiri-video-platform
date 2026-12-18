@@ -3,6 +3,11 @@
 CREATE DATABASE IF NOT EXISTS girigiri DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE girigiri;
 
+DROP TABLE IF EXISTS dynamic_likes;
+DROP TABLE IF EXISTS collection_items;
+DROP TABLE IF EXISTS collections;
+DROP TABLE IF EXISTS dynamics;
+DROP TABLE IF EXISTS follows;
 DROP TABLE IF EXISTS interactions;
 DROP TABLE IF EXISTS danmaku;
 DROP TABLE IF EXISTS comments;
@@ -19,6 +24,8 @@ CREATE TABLE users (
   email VARCHAR(100) NOT NULL DEFAULT '',
   role VARCHAR(16) NOT NULL DEFAULT 'user' COMMENT 'user 或 admin',
   avatar VARCHAR(255) NOT NULL DEFAULT '',
+  bio VARCHAR(300) NOT NULL DEFAULT '' COMMENT '个人简介',
+  banner VARCHAR(500) NOT NULL DEFAULT '' COMMENT '空间横幅图片地址',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
 
@@ -97,3 +104,54 @@ CREATE TABLE interactions (
   UNIQUE KEY uk_interaction (user_id, video_id, type),
   INDEX idx_interactions_video (video_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户互动表';
+
+CREATE TABLE follows (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  follower_id INT NOT NULL COMMENT '关注者',
+  following_id INT NOT NULL COMMENT '被关注者',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_follow (follower_id, following_id),
+  INDEX idx_follows_following (following_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户关注关系表';
+
+CREATE TABLE dynamics (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  content TEXT NOT NULL,
+  images TEXT NOT NULL COMMENT '图片地址，JSON 数组字符串',
+  video_id INT DEFAULT NULL COMMENT '关联视频 ID',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_dynamics_user (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户动态表';
+
+CREATE TABLE dynamic_likes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  dynamic_id INT NOT NULL,
+  user_id INT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_dynamic_like (dynamic_id, user_id),
+  INDEX idx_dynamic_likes_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='动态点赞表';
+
+CREATE TABLE collections (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(100) NOT NULL COMMENT '合集或系列名称',
+  description TEXT NOT NULL COMMENT '合集简介',
+  cover VARCHAR(255) NOT NULL DEFAULT '' COMMENT '合集封面',
+  type VARCHAR(16) NOT NULL DEFAULT 'collection' COMMENT 'collection 收藏夹 / series 视频系列',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_collections_user (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='合集与系列表';
+
+CREATE TABLE collection_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  collection_id INT NOT NULL,
+  video_id INT NOT NULL,
+  sort INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_collection_item (collection_id, video_id),
+  INDEX idx_collection_items_video (video_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='合集视频条目表';

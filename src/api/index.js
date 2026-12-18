@@ -33,7 +33,11 @@ export const api = {
     profile: (id) => http.get(`/users/${id}`),
     list: (params) => http.get('/users', { params }),
     update: (id, data) => http.put(`/users/${id}`, data),
-    remove: (id) => http.delete(`/users/${id}`)
+    remove: (id) => http.delete(`/users/${id}`),
+    followers: (id) => http.get(`/users/${id}/followers`),
+    following: (id) => http.get(`/users/${id}/following`),
+    follow: (id) => http.post(`/users/${id}/follow`),
+    unfollow: (id) => http.delete(`/users/${id}/follow`)
   },
   videos: {
     list: (params) => http.get('/videos', { params }),
@@ -53,6 +57,24 @@ export const api = {
   interactions: {
     listMine: () => http.get('/interactions/mine'),
     toggle: (data) => http.post('/interactions/toggle', data)
+  },
+  dynamics: {
+    list: (params) => http.get('/dynamics', { params }),
+    detail: (id) => http.get(`/dynamics/${id}`),
+    create: (data) => http.post('/dynamics', data),
+    update: (id, data) => http.put(`/dynamics/${id}`, data),
+    remove: (id) => http.delete(`/dynamics/${id}`),
+    toggleLike: (id) => http.post(`/dynamics/${id}/like`)
+  },
+  collections: {
+    list: (params) => http.get('/collections', { params }),
+    detail: (id) => http.get(`/collections/${id}`),
+    favorites: (userId) => http.get(`/collections/favorites/${userId}`),
+    create: (data) => http.post('/collections', data),
+    update: (id, data) => http.put(`/collections/${id}`, data),
+    remove: (id) => http.delete(`/collections/${id}`),
+    addVideo: (id, videoId) => http.post(`/collections/${id}/videos`, { videoId }),
+    removeVideo: (id, videoId) => http.delete(`/collections/${id}/videos/${videoId}`)
   },
   orders: {
     list: (params) => http.get('/orders', { params }),

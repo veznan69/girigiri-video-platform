@@ -17,6 +17,8 @@ import videoRoutes from './routes/videos.js'
 import commentRoutes from './routes/comments.js'
 import danmakuRoutes from './routes/danmaku.js'
 import interactionRoutes from './routes/interactions.js'
+import dynamicRoutes from './routes/dynamics.js'
+import collectionRoutes from './routes/collections.js'
 import orderRoutes from './routes/orders.js'
 import uploadRoutes from './routes/upload.js'
 import exportRoutes from './routes/export.js'
@@ -64,6 +66,8 @@ app.use('/api/videos', videoRoutes)
 app.use('/api/comments', commentRoutes)
 app.use('/api/danmaku', danmakuRoutes)
 app.use('/api/interactions', interactionRoutes)
+app.use('/api/dynamics', dynamicRoutes)
+app.use('/api/collections', collectionRoutes)
 app.use('/api/orders', orderRoutes)
 app.use('/api/upload', uploadRoutes)
 app.use('/api/export', exportRoutes)

@@ -18,11 +18,18 @@
 | `unit/utils.test.js` | MD5 加盐、盐值生成、用户脱敏、Excel 工作簿生成与解析 |
 | `api/auth.test.js` | 健康检查、注册、登录、Session 保持、错误密码拦截 |
 | `api/orders.test.js` | 未登录拦截、订单分页查询、创建、编辑、删除、统计 |
+| `api/user-space.test.js` | 用户空间资料统计、关注、粉丝/关注列表、动态发布点赞、合集 CRUD、收藏列表 |
 
 ## 四、执行命令
 
 ```bash
 npm test
+```
+
+Windows 环境如遇到 Vitest 临时文件权限问题，可使用 fork 单进程模式：
+
+```bash
+TMPDIR=".tmp" TEMP=".tmp" TMP=".tmp" npm test -- --pool=forks --fileParallelism=false
 ```
 
 仅运行接口测试：
@@ -37,11 +44,12 @@ npm run test:api
 2. 编写工具函数测试，确认密码不同盐值后哈希不同、敏感字段被过滤。
 3. 编写认证接口测试，使用 Supertest agent 验证登录态在 `/api/auth/me` 中保持。
 4. 编写订单接口测试，用 mock 数据覆盖 CRUD 与统计；验证未登录请求返回 401。
-5. 运行 `npm test`，记录通过数量与失败原因；失败时查看 Vitest 输出定位断言或路由问题。
+5. 编写用户空间接口测试，覆盖个人主页统计、资料更新、关注、动态发布/点赞、合集创建编辑删除及收藏列表。
+6. 运行 `npm test`，记录通过数量与失败原因；失败时查看 Vitest 输出定位断言或路由问题。
 
 ## 六、预期结果
 
-全部用例通过：工具函数 4 项、认证接口 4 项、订单接口 5 项，共 13 项用例。实际运行结果：`Test Files 3 passed (3)`、`Tests 13 passed (13)`。
+全部用例通过：工具函数 4 项、认证接口 4 项、订单接口 5 项、用户空间接口 11 项，共 24 项用例。实际运行结果：`Test Files 4 passed (4)`、`Tests 24 passed (24)`。
 
 ## 七、导出文件校验结果
 

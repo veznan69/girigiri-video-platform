@@ -42,7 +42,7 @@ body { margin: 0; background: var(--giri-bg); color: var(--giri-dark); }
     @apply text-sm text-giri-gray;
   }
   .giri-container {
-    @apply max-w-[1280px] mx-auto px-5;
+    @apply w-full mx-auto px-4 sm:px-5 xl:px-6;
   }
   .giri-video-card {
     @apply block bg-white rounded-lg border border-giri-border overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-card;

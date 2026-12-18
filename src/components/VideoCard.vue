@@ -3,7 +3,8 @@ import moment from 'moment'
 import { Eye, MessageCircle } from 'lucide-vue-next'
 
 const props = defineProps({
-  video: { type: Object, required: true }
+  video: { type: Object, required: true },
+  fill: { type: Boolean, default: false }
 })
 
 function formatCount(value) {
@@ -17,8 +18,8 @@ function formatDate(value) {
 </script>
 
 <template>
-  <RouterLink :to="`/video/${props.video.id}`" class="giri-video-card group">
-    <div class="relative aspect-video overflow-hidden bg-giri-dark">
+  <RouterLink :to="`/video/${props.video.id}`" class="giri-video-card group flex flex-col h-full">
+    <div class="relative overflow-hidden bg-giri-dark" :class="props.fill ? 'flex-1 min-h-0' : 'aspect-video'">
       <img :src="props.video.cover" :alt="props.video.title"
         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
       <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>

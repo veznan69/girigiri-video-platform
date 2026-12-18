@@ -6,6 +6,7 @@ import moment from 'moment'
 import { User, ShoppingBag, Star, History, UploadCloud, Shield, Trash2, Video } from 'lucide-vue-next'
 import { api } from '../api'
 import { useUserStore } from '../stores'
+import { onCoverError, resolveCover } from '../utils/cover'
 
 const router = useRouter()
 const store = useUserStore()
@@ -92,7 +93,7 @@ onMounted(loadData)
               <div v-if="!interactions.length" class="text-center py-14 text-giri-gray">还没有互动记录，去首页看看吧</div>
               <div v-else class="space-y-3">
                 <div v-for="item in interactions" :key="item.id" class="flex items-center gap-4 p-3 rounded-lg hover:bg-giri-light">
-                  <img :src="item.cover" :alt="item.title" class="w-28 h-16 object-cover rounded-lg" />
+                  <img :src="resolveCover(item.cover)" :alt="item.title" @error="onCoverError" class="w-28 h-16 object-cover rounded-lg" />
                   <div class="flex-1 min-w-0">
                     <p class="font-semibold truncate">{{ item.title }}</p>
                     <p class="giri-muted">{{ item.type === 'favorite' ? '已收藏' : item.type === 'like' ? '已点赞' : item.type }} · {{ formatTime(item.created_at) }}</p>

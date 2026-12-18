@@ -71,7 +71,10 @@ router.get('/:id', async (req, res, next) => {
 router.delete('/:id', requireAdmin, async (req, res, next) => {
   const id = Number(req.params.id)
   try {
-    await query('DELETE FROM videos WHERE id = ?', [id])
+    const result = await query('DELETE FROM videos WHERE id = ?', [id])
+    if (!result.affectedRows) {
+      return fail(res, '视频不存在', 404)
+    }
     return ok(res, null, '视频已下架')
   } catch (error) {
     return next(error)

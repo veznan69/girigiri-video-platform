@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import { onCoverError, resolveCover } from '../utils/cover'
 
 defineProps({
   videos: { type: Array, default: () => [] }
@@ -12,7 +13,7 @@ defineProps({
     <el-carousel v-else height="100%" arrow="hover" class="hero-carousel">
       <el-carousel-item v-for="item in videos" :key="item.id">
         <RouterLink :to="`/video/${item.id}`" class="block relative w-full h-full overflow-hidden group">
-          <img :src="item.cover" :alt="item.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+          <img :src="resolveCover(item.cover)" :alt="item.title" @error="onCoverError" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
           <div class="absolute left-4 right-4 bottom-12 text-white">
             <h3 class="text-lg font-bold line-clamp-2 drop-shadow">{{ item.title }}</h3>

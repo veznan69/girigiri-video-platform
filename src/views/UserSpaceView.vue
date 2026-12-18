@@ -13,6 +13,7 @@ import SpaceHeader from '../components/space/SpaceHeader.vue'
 import SpaceModuleSettings from '../components/space/SpaceModuleSettings.vue'
 import SpaceVideoSection from '../components/space/SpaceVideoSection.vue'
 import SpaceDynamicList from '../components/space/SpaceDynamicList.vue'
+import SpaceInteractionList from '../components/space/SpaceInteractionList.vue'
 import SpaceCollectionList from '../components/space/SpaceCollectionList.vue'
 import SpaceUserList from '../components/space/SpaceUserList.vue'
 
@@ -43,6 +44,7 @@ const activeTab = ref('home')
 const favorites = ref([])
 const followers = ref([])
 const following = ref([])
+const myInteractions = ref([])
 const peopleView = ref(null)
 const videoFilter = ref('all')
 const videoSort = ref('newest')
@@ -51,16 +53,10 @@ const bannerPresets = [
   'linear-gradient(135deg, #FB7299 0%, #00AEEC 100%)',
   'linear-gradient(135deg, #667EEA 0%, #764BA2 100%)',
   'linear-gradient(135deg, #FF9A9E 0%, #FECFEF 100%)',
-  'linear-gradient(135deg, #11998E 0%, #38EF7D 100%)',
-  'linear-gradient(135deg, #232526 0%, #414345 100%)'
+  '/banners/banner-sunrise.svg',
+  '/banners/banner-night.svg',
+  '/banners/banner-aurora.svg'
 ]
-
-const interactionLabels = {
-  like: '点赞了',
-  coin: '投币了',
-  favorite: '收藏了',
-  share: '分享了'
-}
 
 const userId = computed(() => Number(route.params.id) || route.params.id)
 const isOwner = computed(() => Boolean(userStore.user) && Number(userStore.user.id) === Number(userId.value))
@@ -130,14 +126,16 @@ async function loadProfile() {
 }
 
 async function loadAux() {
-  const [favoriteResult, followerResult, followingResult] = await Promise.allSettled([
+  const [favoriteResult, followerResult, followingResult, interactionResult] = await Promise.allSettled([
     api.collections.favorites(userId.value),
     api.users.followers(userId.value),
-    api.users.following(userId.value)
+    api.users.following(userId.value),
+    api.users.interactions(userId.value)
   ])
   favorites.value = favoriteResult.status === 'fulfilled' ? (favoriteResult.value?.list || []) : []
   followers.value = followerResult.status === 'fulfilled' ? (followerResult.value?.list || []) : []
   following.value = followingResult.status === 'fulfilled' ? (followingResult.value?.list || []) : []
+  myInteractions.value = interactionResult.status === 'fulfilled' ? (interactionResult.value?.list || []) : []
 }
 
 async function loadAll() {
@@ -193,6 +191,29 @@ async function saveProfile() {
   } catch {
     // 请求拦截器已统一提示错误
   }
+}
+
+async function uploadBanner(event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  const formData = new FormData()
+  formData.append('banner', file)
+  try {
+    const data = await api.upload.banner(formData)
+    editForm.value.banner = data?.url || ''
+    ElMessage.success('横幅图片已上传，保存后生效')
+  } catch {
+    // 拦截器已统一提示
+  } finally {
+    event.target.value = ''
+  }
+}
+
+function presetStyle(preset) {
+  if (preset.startsWith('linear-gradient') || preset.startsWith('radial-gradient') || preset.startsWith('#')) {
+    return { backgroundImage: preset }
+  }
+  return { backgroundImage: `url(${preset})`, backgroundSize: 'cover', backgroundPosition: 'center' }
 }
 
 function goTab(key) {
@@ -280,28 +301,34 @@ watch(tabs, (list) => {
             <SpaceVideoSection v-if="modules.videos" :videos="videos" :limit="4" show-more
               @view-all="goTab('videos')" />
 
-            <SpaceDynamicList v-if="modules.dynamics" :user-id="userId" :is-owner="isOwner"
-              :limit="3" :videos="videos" title="最近动态" @view-all="goTab('dynamics')" />
+            <div class="grid md:grid-cols-2 gap-4 items-start">
+              <div class="space-y-4 min-w-0">
+                <SpaceDynamicList v-if="modules.dynamics" :user-id="userId" :is-owner="isOwner"
+                  :limit="3" :videos="videos" title="最近动态" @view-all="goTab('dynamics')" />
 
-            <section v-if="modules.comments" class="giri-card p-5">
-              <h2 class="text-lg font-bold flex items-center gap-2 mb-4">
-                <MessageCircle :size="18" class="text-giri-pink" />最近评论
-                <span class="text-xs font-normal text-giri-subtle">{{ profile.comments.length }}</span>
-              </h2>
-              <div v-if="!profile.comments.length" class="text-center py-10 text-sm text-giri-subtle">还没有发表评论</div>
-              <div v-else class="space-y-3">
-                <div v-for="comment in profile.comments.slice(0, 5)" :key="comment.id"
-                  class="rounded-lg bg-giri-light p-3">
-                  <p class="text-sm leading-6">{{ comment.content }}</p>
-                  <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-giri-subtle">
-                    <RouterLink :to="`/video/${comment.video_id}`" class="text-giri-pink hover:underline">
-                      {{ comment.video_title || '查看视频' }}
-                    </RouterLink>
-                    <span>{{ formatTime(comment.created_at) }}</span>
+                <section v-if="modules.comments" class="giri-card p-5">
+                  <h2 class="text-lg font-bold flex items-center gap-2 mb-4">
+                    <MessageCircle :size="18" class="text-giri-pink" />最近评论
+                    <span class="text-xs font-normal text-giri-subtle">{{ profile.comments.length }}</span>
+                  </h2>
+                  <div v-if="!profile.comments.length" class="text-center py-10 text-sm text-giri-subtle">还没有发表评论</div>
+                  <div v-else class="space-y-3">
+                    <div v-for="comment in profile.comments.slice(0, 5)" :key="comment.id"
+                      class="rounded-lg bg-giri-light p-3">
+                      <p class="text-sm leading-6">{{ comment.content }}</p>
+                      <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-giri-subtle">
+                        <RouterLink :to="`/video/${comment.video_id}`" class="text-giri-pink hover:underline">
+                          {{ comment.video_title || '查看视频' }}
+                        </RouterLink>
+                        <span>{{ formatTime(comment.created_at) }}</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </section>
               </div>
-            </section>
+
+              <SpaceInteractionList v-if="modules.interactions" :items="myInteractions" :limit="6" />
+            </div>
           </div>
 
           <aside class="space-y-4 min-w-0">
@@ -341,30 +368,6 @@ watch(tabs, (list) => {
             <SpaceVideoSection v-if="modules.favorites" :videos="favorites" :limit="4" title="收藏视频"
               show-more empty-text="还没有收藏视频" @view-all="goTab('favorites')" />
 
-            <section v-if="modules.interactions" class="giri-card p-5">
-              <h2 class="text-base font-bold mb-4">最近互动</h2>
-              <div v-if="!profile.recentInteractions.length" class="text-center py-8 text-sm text-giri-subtle">
-                暂时没有互动记录
-              </div>
-              <div v-else class="space-y-3">
-                <div v-for="(item, index) in profile.recentInteractions.slice(0, 6)" :key="index"
-                  class="flex items-start gap-2 text-xs">
-                  <RouterLink :to="`/user/${item.user_id}`" class="shrink-0 w-7 h-7 rounded-full bg-pink-50 text-giri-deep grid place-items-center font-bold overflow-hidden">
-                    <img v-if="item.avatar" :src="item.avatar" :alt="item.username" class="w-full h-full object-cover" />
-                    <span v-else>{{ item.username?.charAt(0).toUpperCase() }}</span>
-                  </RouterLink>
-                  <div class="min-w-0">
-                    <p class="text-giri-gray">
-                      <RouterLink :to="`/user/${item.user_id}`" class="font-semibold hover:text-giri-pink">{{ item.username }}</RouterLink>
-                      {{ interactionLabels[item.type] || '互动了' }}
-                    </p>
-                    <RouterLink :to="`/video/${item.video_id}`" class="text-giri-pink block truncate hover:underline">
-                      {{ item.video_title }}
-                    </RouterLink>
-                  </div>
-                </div>
-              </div>
-            </section>
           </aside>
 
           <div v-if="!hasVisibleHomeModule" class="giri-card p-10 text-center text-sm text-giri-subtle lg:col-span-2">
@@ -421,13 +424,19 @@ watch(tabs, (list) => {
             placeholder="介绍一下自己吧" />
         </div>
         <div>
-          <label class="block text-xs text-giri-gray mb-1">空间横幅（渐变或图片地址）</label>
+          <label class="block text-xs text-giri-gray mb-1">空间横幅（上传图片或选择默认图）</label>
           <el-input v-model="editForm.banner" placeholder="留空使用默认渐变横幅" />
-          <div class="mt-2 flex flex-wrap gap-2">
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer rounded-md border border-giri-border px-3 py-1.5 text-xs text-giri-gray hover:border-giri-pink hover:text-giri-pink">
+              上传图片
+              <input type="file" accept="image/*" class="hidden" @change="uploadBanner" />
+            </label>
             <button v-for="preset in bannerPresets" :key="preset" type="button"
-              class="h-7 w-16 rounded border border-giri-border hover:ring-2 hover:ring-giri-pink transition"
-              :style="{ backgroundImage: preset }" @click="editForm.banner = preset"></button>
+              class="h-7 w-16 rounded border transition"
+              :class="editForm.banner === preset ? 'border-giri-pink ring-2 ring-giri-pink/30' : 'border-giri-border hover:ring-2 hover:ring-giri-pink'"
+              :style="presetStyle(preset)" @click="editForm.banner = preset"></button>
           </div>
+          <p class="mt-1.5 text-[11px] text-giri-subtle">上传后立即预览地址，点击“保存”才会写入空间资料。</p>
         </div>
       </div>
       <template #footer>

@@ -77,6 +77,36 @@ describe('订单接口', () => {
     expect(res.body.data.order_no).toMatch(/^ORD-/)
   })
 
+  it('创建订单：合法状态白名单可通过', async () => {
+    const agent = await loginAgent()
+    const res = await agent.post('/api/orders').send({ targetId: 3, type: 'paid', amount: 12, status: 'paid' })
+    expect(res.status).toBe(201)
+  })
+
+  it('创建订单：非法状态返回 400', async () => {
+    const agent = await loginAgent()
+    const res = await agent.post('/api/orders').send({ targetId: 3, type: 'paid', amount: 12, status: 'done' })
+    expect(res.status).toBe(400)
+    expect(res.body.message).toBe('无效的订单状态')
+  })
+
+  it('创建订单：负数金额返回 400', async () => {
+    const agent = await loginAgent()
+    const res = await agent.post('/api/orders').send({ targetId: 3, type: 'paid', amount: -5 })
+    expect(res.status).toBe(400)
+    expect(res.body.message).toBe('订单金额无效')
+  })
+
+  it('编辑订单：非法类型 / 状态 / 负数金额返回 400', async () => {
+    const agent = await loginAgent()
+    const res1 = await agent.put('/api/orders/5').send({ type: 'gift' })
+    const res2 = await agent.put('/api/orders/5').send({ status: 'done' })
+    const res3 = await agent.put('/api/orders/5').send({ amount: -1 })
+    expect(res1.status).toBe(400)
+    expect(res2.status).toBe(400)
+    expect(res3.status).toBe(400)
+  })
+
   it('编辑与删除订单返回成功', async () => {
     const agent = await loginAgent()
     const updated = await agent.put('/api/orders/5').send({ status: 'paid', remark: '已支付' })

@@ -48,55 +48,58 @@ function formatDate(value) {
 
 <template>
   <section v-if="profile" class="giri-card overflow-hidden">
-    <div class="h-36 md:h-48" :style="bannerStyle"></div>
-    <div class="px-5 md:px-8 pb-5">
-      <div class="flex flex-col md:flex-row md:items-end gap-4 -mt-12">
-        <div class="shrink-0">
-          <img v-if="profile.avatar" :src="profile.avatar" :alt="profile.username"
-            class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-card bg-giri-light" />
-          <div v-else class="w-24 h-24 rounded-full bg-gradient-to-br from-giri-pink to-giri-blue text-white grid place-items-center text-3xl font-black border-4 border-white shadow-card">
-            {{ profile.username?.charAt(0).toUpperCase() }}
+    <div class="relative min-h-[16rem] md:min-h-[19rem]" :style="bannerStyle">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10"></div>
+
+      <div class="absolute inset-x-0 bottom-0 p-5 md:p-8 text-white">
+        <div class="flex flex-col md:flex-row md:items-end gap-4">
+          <div class="shrink-0">
+            <img v-if="profile.avatar" :src="profile.avatar" :alt="profile.username"
+              class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-card bg-giri-light" />
+            <div v-else class="w-24 h-24 rounded-full bg-gradient-to-br from-giri-pink to-giri-blue text-white grid place-items-center text-3xl font-black border-4 border-white shadow-card">
+              {{ profile.username?.charAt(0).toUpperCase() }}
+            </div>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-2xl md:text-3xl font-black truncate drop-shadow">{{ profile.username }}</h1>
+              <span v-if="profile.role === 'admin'" class="rounded-full bg-white/20 px-2 py-0.5 text-xs">管理员</span>
+              <span class="rounded-full bg-sky-400/30 px-2 py-0.5 text-xs">UP主</span>
+            </div>
+            <p class="mt-2 text-sm text-white/85 max-w-3xl">
+              {{ profile.bio || '这个人很神秘，还没有填写个人简介。' }}
+            </p>
+            <p class="mt-1.5 text-xs text-white/65 flex items-center gap-1">
+              <Calendar :size="13" />注册于 {{ formatDate(profile.created_at) }}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <template v-if="isOwner">
+              <button type="button" class="rounded-lg border border-white/40 bg-white/15 px-3 py-2 text-sm text-white hover:bg-white/25 transition" @click="emit('edit')">
+                <Pencil :size="15" />编辑资料
+              </button>
+              <button type="button" class="rounded-lg border border-white/40 bg-white/15 px-3 py-2 text-sm text-white hover:bg-white/25 transition" @click="emit('settings')">
+                <Settings :size="15" />空间设置
+              </button>
+            </template>
+            <button v-else type="button" class="rounded-lg px-4 py-2 text-sm font-semibold transition"
+              :class="isFollowing ? 'bg-white/20 text-white border border-white/40 hover:bg-white/30' : 'bg-giri-pink text-white hover:bg-giri-deep'"
+              @click="emit('follow')">
+              <UserCheck v-if="isFollowing" :size="15" />
+              <UserPlus v-else :size="15" />
+              {{ isFollowing ? '已关注' : '关注' }}
+            </button>
           </div>
         </div>
 
-        <div class="flex-1 min-w-0 pt-2 md:pt-14">
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-2xl md:text-3xl font-black truncate">{{ profile.username }}</h1>
-            <span v-if="profile.role === 'admin'" class="giri-tag">管理员</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-sky-50 text-sky-600">UP主</span>
+        <div class="mt-5 grid grid-cols-3 sm:grid-cols-6 gap-y-3 border-t border-white/25 pt-4">
+          <div v-for="item in statItems" :key="item.label" class="flex flex-col items-center gap-0.5">
+            <component :is="item.icon" :size="16" class="text-white/75" />
+            <span class="text-xs text-white/75">{{ item.label }}</span>
+            <span class="text-sm font-bold tabular-nums">{{ formatCount(item.value) }}</span>
           </div>
-          <p class="mt-2 text-sm text-giri-gray max-w-3xl">
-            {{ profile.bio || '这个人很神秘，还没有填写个人简介。' }}
-          </p>
-          <p class="mt-1.5 text-xs text-giri-subtle flex items-center gap-1">
-            <Calendar :size="13" />注册于 {{ formatDate(profile.created_at) }}
-          </p>
-        </div>
-
-        <div class="flex flex-wrap gap-2 pt-2 md:pt-0">
-          <template v-if="isOwner">
-            <button type="button" class="giri-btn-ghost !py-2 !text-sm" @click="emit('edit')">
-              <Pencil :size="15" />编辑资料
-            </button>
-            <button type="button" class="giri-btn-ghost !py-2 !text-sm" @click="emit('settings')">
-              <Settings :size="15" />空间设置
-            </button>
-          </template>
-          <button v-else type="button" class="giri-btn-primary !py-2 !text-sm"
-            :class="isFollowing ? '!bg-giri-light !text-giri-gray !shadow-none' : ''"
-            @click="emit('follow')">
-            <UserCheck v-if="isFollowing" :size="15" />
-            <UserPlus v-else :size="15" />
-            {{ isFollowing ? '已关注' : '关注' }}
-          </button>
-        </div>
-      </div>
-
-      <div class="mt-5 grid grid-cols-3 sm:grid-cols-6 gap-y-3 border-t border-giri-border pt-4">
-        <div v-for="item in statItems" :key="item.label" class="flex flex-col items-center gap-1">
-          <component :is="item.icon" :size="16" class="text-giri-pink" />
-          <span class="text-sm font-bold">{{ formatCount(item.value) }}</span>
-          <span class="text-xs text-giri-subtle">{{ item.label }}</span>
         </div>
       </div>
     </div>

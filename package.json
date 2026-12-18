@@ -14,7 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:api": "vitest run tests/api",
-    "db:init": "mysql -uroot -proot < db/schema.sql && mysql -uroot -proot girigiri < db/seed.sql",
+    "db:init": "node scripts/db-init.mjs",
     "demo:hls": "node scripts/generate-demo-hls.mjs",
     "pm2:start": "pm2 start server/app.js --name girigiri"
   },

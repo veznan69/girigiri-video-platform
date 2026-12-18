@@ -76,12 +76,16 @@ body { margin: 0; background: var(--giri-bg); color: var(--giri-dark); }
 }
 
 .dm-scroll {
-  animation: dm-scroll 8s linear forwards;
+  animation: dm-scroll var(--dm-duration, 8s) linear forwards;
+}
+
+.dm-layer.is-paused .dm-scroll {
+  animation-play-state: paused;
 }
 
 @keyframes dm-scroll {
-  from { transform: translateX(100%); }
-  to { transform: translateX(-100%); }
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--dm-distance, 100vw))); }
 }
 
 @keyframes float-soft {

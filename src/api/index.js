@@ -3,7 +3,7 @@ import { ElMessage } from 'element-plus'
 
 const http = axios.create({
   baseURL: '/api',
-  timeout: 120000,
+  timeout: 300000,
   withCredentials: true
 })
 
@@ -37,7 +37,8 @@ export const api = {
     followers: (id) => http.get(`/users/${id}/followers`),
     following: (id) => http.get(`/users/${id}/following`),
     follow: (id) => http.post(`/users/${id}/follow`),
-    unfollow: (id) => http.delete(`/users/${id}/follow`)
+    unfollow: (id) => http.delete(`/users/${id}/follow`),
+    interactions: (id) => http.get(`/users/${id}/interactions`)
   },
   videos: {
     list: (params) => http.get('/videos', { params }),
@@ -46,13 +47,16 @@ export const api = {
     remove: (id) => http.delete(`/videos/${id}`)
   },
   comments: {
-    list: (videoId) => http.get('/comments', { params: { videoId } }),
+    list: (videoId, params = {}) => http.get('/comments', { params: { videoId, ...params } }),
     create: (data) => http.post('/comments', data),
     like: (id) => http.post(`/comments/${id}/like`)
   },
   danmaku: {
-    list: (videoId) => http.get('/danmaku', { params: { videoId } }),
-    create: (data) => http.post('/danmaku', data)
+    list: (videoId, params = {}) => http.get('/danmaku', { params: { videoId, ...params } }),
+    create: (data) => http.post('/danmaku', data),
+    blocks: () => http.get('/danmaku/blocks'),
+    addBlock: (word) => http.post('/danmaku/blocks', { word }),
+    removeBlock: (word) => http.delete(`/danmaku/blocks/${encodeURIComponent(word)}`)
   },
   interactions: {
     listMine: () => http.get('/interactions/mine'),
@@ -83,7 +87,17 @@ export const api = {
     remove: (id) => http.delete(`/orders/${id}`),
     stats: () => http.get('/orders/stats')
   },
+  charges: {
+    summary: (toUserId) => http.get('/charges/summary', { params: { toUserId } }),
+    create: (data) => http.post('/charges', data)
+  },
   upload: {
+    banner: (formData) => http.post('/upload/banner', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    }),
+    frames: (formData) => http.post('/upload/frames', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    }),
     video: (formData, onProgress) => http.post('/upload/video', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
       onUploadProgress: (event) => {

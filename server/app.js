@@ -20,6 +20,7 @@ import interactionRoutes from './routes/interactions.js'
 import dynamicRoutes from './routes/dynamics.js'
 import collectionRoutes from './routes/collections.js'
 import orderRoutes from './routes/orders.js'
+import chargeRoutes from './routes/charges.js'
 import uploadRoutes from './routes/upload.js'
 import exportRoutes from './routes/export.js'
 
@@ -27,6 +28,7 @@ const app = express()
 const currentDir = path.dirname(fileURLToPath(import.meta.url))
 
 app.disable('x-powered-by')
+app.set('trust proxy', 1)
 app.use(morgan('dev', { skip: req => req.path.startsWith('/hls') || req.path.startsWith('/uploads') }))
 app.use(bodyParser.json({ limit: '10mb' }))
 app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }))
@@ -69,6 +71,7 @@ app.use('/api/interactions', interactionRoutes)
 app.use('/api/dynamics', dynamicRoutes)
 app.use('/api/collections', collectionRoutes)
 app.use('/api/orders', orderRoutes)
+app.use('/api/charges', chargeRoutes)
 app.use('/api/upload', uploadRoutes)
 app.use('/api/export', exportRoutes)
 

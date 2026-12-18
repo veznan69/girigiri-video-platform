@@ -1,9 +1,10 @@
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import ffmpegPath from 'ffmpeg-static'
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1'), '..')
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outputDir = path.join(root, 'server', 'public', 'hls', 'demo')
 const videoPath = path.join(outputDir, 'test.mp4')
 

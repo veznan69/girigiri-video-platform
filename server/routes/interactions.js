@@ -30,6 +30,11 @@ router.post('/toggle', requireAuth, async (req, res, next) => {
       return ok(res, { active: false, type }, '已取消')
     }
     await query('INSERT INTO interactions (user_id, video_id, type) VALUES (?, ?, ?)', [userId, videoId, type])
+      .catch((error) => {
+        // 并发下两次 toggle 可能同时通过 SELECT 检查，唯一键兜底视为已激活
+        if (error && (error.code === 'ER_DUP_ENTRY' || error.errno === 1062)) return null
+        throw error
+      })
     return ok(res, { active: true, type }, '操作成功')
   } catch (error) {
     return next(error)

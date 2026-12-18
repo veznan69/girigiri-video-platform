@@ -23,6 +23,7 @@ export const config = {
   },
   sessionSecret: env.SESSION_SECRET || 'girigiri-dev-secret-change-me',
   amapKey: env.AMAP_KEY || 'YOUR_AMAP_KEY',
+  amapRestKey: env.AMAP_REST_KEY || '',
   publicDir: path.join(rootDir, 'server', 'public'),
   uploadDir: path.join(rootDir, 'server', 'uploads'),
   hlsDir: path.join(rootDir, 'server', 'public', 'hls')

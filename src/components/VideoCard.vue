@@ -1,6 +1,7 @@
 <script setup>
 import moment from 'moment'
 import { Eye, MessageCircle } from 'lucide-vue-next'
+import { onCoverError, resolveCover } from '../utils/cover'
 
 const props = defineProps({
   video: { type: Object, required: true },
@@ -20,7 +21,7 @@ function formatDate(value) {
 <template>
   <RouterLink :to="`/video/${props.video.id}`" class="giri-video-card group flex flex-col h-full">
     <div class="relative overflow-hidden bg-giri-dark" :class="props.fill ? 'flex-1 min-h-0' : 'aspect-video'">
-      <img :src="props.video.cover" :alt="props.video.title"
+      <img :src="resolveCover(props.video.cover)" :alt="props.video.title" @error="onCoverError"
         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
       <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
       <div class="absolute inset-x-0 bottom-0 flex items-end justify-between px-3 pb-2 text-white text-xs">

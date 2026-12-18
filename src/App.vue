@@ -1,6 +1,5 @@
 <script setup>
 import BannerArea from './components/BannerArea.vue'
-import AppFooter from './components/AppFooter.vue'
 </script>
 
 <template>
@@ -13,7 +12,6 @@ import AppFooter from './components/AppFooter.vue'
         </Transition>
       </RouterView>
     </main>
-    <AppFooter />
   </div>
 </template>
 

@@ -93,6 +93,21 @@ router.get('/:id/following', async (req, res, next) => {
   }
 })
 
+router.get('/:id/interactions', async (req, res, next) => {
+  const id = Number(req.params.id)
+  try {
+    const rows = await query(`SELECT i.id, i.type, i.created_at,
+      v.id AS video_id, v.title AS video_title, v.cover AS video_cover, c.name AS category_name
+      FROM interactions i
+      JOIN videos v ON i.video_id = v.id
+      LEFT JOIN categories c ON v.category_id = c.id
+      WHERE i.user_id = ? ORDER BY i.created_at DESC LIMIT 50`, [id])
+    return ok(res, { list: rows })
+  } catch (error) {
+    return next(error)
+  }
+})
+
 router.post('/:id/follow', requireAuth, async (req, res, next) => {
   const id = Number(req.params.id)
   const userId = req.currentUser.id

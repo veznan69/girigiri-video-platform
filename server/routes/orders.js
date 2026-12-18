@@ -61,11 +61,18 @@ router.post('/', requireAuth, async (req, res, next) => {
   if (!['paid', 'coina', 'vip'].includes(type)) {
     return fail(res, '无效的订单类型', 400)
   }
+  if (!['pending', 'paid', 'cancelled'].includes(status)) {
+    return fail(res, '无效的订单状态', 400)
+  }
+  const amountNum = Number(amount)
+  if (!Number.isFinite(amountNum) || amountNum < 0) {
+    return fail(res, '订单金额无效', 400)
+  }
   const orderNo = `ORD-${timeStamp('YYYYMMDDHHmmss')}-${randomBytes(2).toString('hex').toUpperCase()}`
   try {
     const result = await query(
       'INSERT INTO orders (order_no, user_id, target_id, type, amount, status, remark) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [orderNo, req.currentUser.id, Number(targetId) || 0, type, Number(amount) || 0, status, remark]
+      [orderNo, req.currentUser.id, Number(targetId) || 0, type, amountNum, status, remark]
     )
     const rows = await query('SELECT * FROM orders WHERE id = ?', [result.insertId])
     return created(res, rows[0], '订单创建成功')
@@ -86,9 +93,19 @@ router.put('/:id', requireAuth, async (req, res, next) => {
     const fields = []
     const values = []
     if (targetId !== undefined) { fields.push('target_id = ?'); values.push(Number(targetId) || 0) }
-    if (type !== undefined) { fields.push('type = ?'); values.push(type) }
-    if (amount !== undefined) { fields.push('amount = ?'); values.push(Number(amount) || 0) }
-    if (status !== undefined) { fields.push('status = ?'); values.push(status) }
+    if (type !== undefined) {
+      if (!['paid', 'coina', 'vip'].includes(type)) return fail(res, '无效的订单类型', 400)
+      fields.push('type = ?'); values.push(type)
+    }
+    if (amount !== undefined) {
+      const amountNum = Number(amount)
+      if (!Number.isFinite(amountNum) || amountNum < 0) return fail(res, '订单金额无效', 400)
+      fields.push('amount = ?'); values.push(amountNum)
+    }
+    if (status !== undefined) {
+      if (!['pending', 'paid', 'cancelled'].includes(status)) return fail(res, '无效的订单状态', 400)
+      fields.push('status = ?'); values.push(status)
+    }
     if (remark !== undefined) { fields.push('remark = ?'); values.push(remark) }
     if (!fields.length) return fail(res, '没有可更新的字段', 400)
     values.push(id)

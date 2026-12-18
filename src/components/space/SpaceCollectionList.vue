@@ -3,6 +3,7 @@ import { onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ChevronRight, FolderOpen, Pencil, Plus, Trash2, Video } from 'lucide-vue-next'
 import { api } from '../../api'
+import { onCoverError, resolveCover } from '../../utils/cover'
 
 const props = defineProps({
   userId: { type: [Number, String], required: true },
@@ -215,7 +216,7 @@ watch(() => [props.userId, props.limit], load)
       <div v-else class="space-y-2">
         <RouterLink v-for="video in detail.videos" :key="video.id" :to="`/video/${video.id}`"
           class="flex gap-3 p-2 rounded-lg hover:bg-giri-light transition">
-          <img :src="video.cover" :alt="video.title" class="w-24 h-14 object-cover rounded bg-giri-dark shrink-0" />
+          <img :src="resolveCover(video.cover)" :alt="video.title" @error="onCoverError" class="w-24 h-14 object-cover rounded bg-giri-dark shrink-0" />
           <div class="min-w-0 flex-1">
             <p class="text-sm font-medium truncate">{{ video.title }}</p>
             <p class="text-xs text-giri-subtle mt-1">{{ video.category_name || '视频' }} · {{ video.views || 0 }} 次播放</p>

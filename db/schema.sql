@@ -9,9 +9,12 @@ DROP TABLE IF EXISTS collections;
 DROP TABLE IF EXISTS dynamics;
 DROP TABLE IF EXISTS follows;
 DROP TABLE IF EXISTS interactions;
+DROP TABLE IF EXISTS danmaku_blocks;
 DROP TABLE IF EXISTS danmaku;
+DROP TABLE IF EXISTS comment_likes;
 DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS charges;
 DROP TABLE IF EXISTS videos;
 DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS users;
@@ -63,10 +66,20 @@ CREATE TABLE comments (
   content TEXT NOT NULL,
   parent_id INT NOT NULL DEFAULT 0 COMMENT '0 表示顶层评论',
   likes INT NOT NULL DEFAULT 0,
+  ip_region VARCHAR(64) NOT NULL DEFAULT '未知属地' COMMENT '评论 IP 属地省市',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_comments_video (video_id),
   INDEX idx_comments_parent (parent_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='评论表';
+
+CREATE TABLE comment_likes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  comment_id INT NOT NULL,
+  user_id INT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_comment_like (comment_id, user_id),
+  INDEX idx_comment_likes_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='评论点赞记录表';
 
 CREATE TABLE danmaku (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -79,6 +92,15 @@ CREATE TABLE danmaku (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_danmaku_video (video_id, time_point)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='弹幕表';
+
+CREATE TABLE danmaku_blocks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  word VARCHAR(50) NOT NULL COMMENT '屏蔽词',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_danmaku_block (user_id, word),
+  INDEX idx_danmaku_blocks_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='弹幕屏蔽词表';
 
 CREATE TABLE orders (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -94,6 +116,18 @@ CREATE TABLE orders (
   INDEX idx_orders_status (status),
   INDEX idx_orders_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单表';
+
+CREATE TABLE charges (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  from_user_id INT NOT NULL COMMENT '充电人',
+  to_user_id INT NOT NULL COMMENT '被充电 UP 主',
+  order_id INT NOT NULL COMMENT '对应 orders.id',
+  amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_charge_order (order_id),
+  INDEX idx_charge_from (from_user_id, to_user_id),
+  INDEX idx_charge_to (to_user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='模拟充电流水表';
 
 CREATE TABLE interactions (
   id INT AUTO_INCREMENT PRIMARY KEY,

@@ -1,67 +1,166 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { Send, Palette } from 'lucide-vue-next'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps({
   list: { type: Array, default: () => [] },
-  currentTime: { type: Number, default: 0 }
+  currentTime: { type: Number, default: 0 },
+  danmakuVisible: { type: Boolean, default: true },
+  danmakuSettings: {
+    type: Object,
+    default: () => ({ opacity: 1, fontSize: 20, speed: 8, area: 'full' })
+  },
+  isFullscreen: { type: Boolean, default: false },
+  isWide: { type: Boolean, default: false },
+  playing: { type: Boolean, default: false },
+  blockedKeywords: { type: Array, default: () => [] }
 })
-const emit = defineEmits(['send'])
+const emit = defineEmits(['update:isFullscreen', 'update:isWide'])
 
-const text = ref('')
-const color = ref('#FFFFFF')
-const mode = ref('scroll')
+const shellRef = ref(null)
+const screenRef = ref(null)
+const containerWidth = ref(800)
+const trackCursor = ref(0)
+const trackMap = new Map()
+const DANMAKU_LIFE = 11
+const TRACK_COUNT = 6
+let resizeObserver = null
+
+function trackFor(id) {
+  if (!trackMap.has(id)) {
+    trackMap.set(id, trackCursor.value % TRACK_COUNT)
+    trackCursor.value += 1
+  }
+  return trackMap.get(id)
+}
 
 const visible = computed(() => {
+  const area = props.danmakuSettings?.area || 'full'
+  const blocked = props.blockedKeywords.filter(Boolean)
   return props.list
-    .filter((item) => item.time_point >= props.currentTime - 1 && item.time_point <= props.currentTime + 4)
+    .filter((item) => {
+      if (blocked.some((word) => String(item.content || '').includes(word))) return false
+      const time = Number(item.time_point) || 0
+      if (time < props.currentTime - DANMAKU_LIFE || time > props.currentTime + 4) return false
+      if (area === 'top') return item.mode === 'top'
+      if (area === 'scroll') return item.mode !== 'top' && item.mode !== 'bottom'
+      return true
+    })
     .slice(-24)
+    .map((item, index) => ({ ...item, _track: trackFor(item.id), _index: index }))
 })
 
-function submit() {
-  if (!text.value.trim()) return
-  emit('send', { content: text.value.trim(), color: color.value, mode: mode.value })
-  text.value = ''
+function styleFor(item) {
+  const settings = props.danmakuSettings || {}
+  const fontSize = Number(settings.fontSize) || 20
+  const speed = Number(settings.speed) || 8
+  const base = {
+    color: item.color || '#FFFFFF',
+    fontSize: `${fontSize}px`,
+    opacity: Number(settings.opacity ?? 1)
+  }
+  if (item.mode === 'top') {
+    return { ...base, top: `${8 + (item._track % 4) * 9}%`, left: '50%', transform: 'translateX(-50%)' }
+  }
+  if (item.mode === 'bottom') {
+    return { ...base, bottom: '18%', left: '50%', transform: 'translateX(-50%)' }
+  }
+  const estimatedWidth = Math.max(80, String(item.content || '').length * fontSize * 0.95 + 32)
+  return {
+    ...base,
+    left: '100%',
+    top: `${8 + item._track * 13}%`,
+    '--dm-distance': `${Math.ceil(containerWidth.value + estimatedWidth)}px`,
+    '--dm-duration': `${speed}s`
+  }
 }
+
+function onFullscreenChange() {
+  emit('update:isFullscreen', document.fullscreenElement === shellRef.value)
+}
+
+async function toggleFullscreen() {
+  if (document.fullscreenElement === shellRef.value) {
+    await document.exitFullscreen()
+    return
+  }
+  if (shellRef.value?.requestFullscreen) await shellRef.value.requestFullscreen()
+}
+
+function toggleWide() {
+  emit('update:isWide', !props.isWide)
+}
+
+onMounted(() => {
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+  if (screenRef.value && typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver((entries) => {
+      containerWidth.value = entries[0]?.contentRect?.width || containerWidth.value
+    })
+    resizeObserver.observe(screenRef.value)
+  } else {
+    containerWidth.value = screenRef.value?.clientWidth || containerWidth.value
+  }
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', onFullscreenChange)
+  resizeObserver?.disconnect()
+})
+
+defineExpose({ toggleFullscreen, toggleWide, shellRef })
 </script>
 
 <template>
-  <div class="relative">
-    <div class="relative w-full aspect-video overflow-hidden rounded-xl bg-black">
+  <div ref="shellRef" class="giri-player-shell relative" :class="{ 'is-wide': isWide }">
+    <div ref="screenRef" class="relative w-full aspect-video overflow-hidden rounded-xl bg-black">
       <slot />
-      <div class="absolute inset-0 pointer-events-none">
-        <div v-for="(item, index) in visible" :key="item.id"
-          class="absolute whitespace-nowrap font-bold text-shadow"
-          :class="item.mode === 'top' ? 'left-1/2 -translate-x-1/2' : item.mode === 'bottom' ? 'left-1/2 -translate-x-1/2 bottom-8' : 'dm-scroll top-8'"
-          :style="{
-            top: item.mode === 'top' ? `${12 + (index % 4) * 34}px` : undefined,
-            color: item.color || '#FFFFFF',
-            animationDelay: item.mode === 'scroll' ? `${(index % 5) * 0.4}s` : undefined
-          }">
+
+      <div v-if="danmakuVisible" class="dm-layer absolute inset-0 pointer-events-none overflow-hidden"
+        :class="{ 'is-paused': !playing }">
+        <div v-for="item in visible" :key="item.id"
+          class="dm-item absolute whitespace-nowrap font-bold text-shadow"
+          :class="item.mode === 'scroll' ? 'dm-scroll' : 'dm-center'"
+          :style="styleFor(item)">
           {{ item.content }}
         </div>
       </div>
-    </div>
 
-    <div class="mt-3 flex flex-wrap items-center gap-2">
-      <div class="relative flex-1 min-w-[180px]">
-        <input v-model="text" type="text" placeholder="发个友善的弹幕见证当下..."
-          class="w-full h-10 pl-4 pr-12 rounded-full bg-giri-light border border-transparent focus:border-giri-pink focus:bg-white outline-none transition"
-          @keyup.enter="submit" />
-        <Palette :size="16" class="absolute right-10 top-3 text-giri-gray" />
-        <input v-model="color" type="color" class="absolute right-3 top-2 w-6 h-6 border-0 bg-transparent cursor-pointer" />
+      <div class="absolute inset-x-0 bottom-0 pointer-events-none">
+        <slot name="controls" :visible-count="visible.length" />
       </div>
-      <select v-model="mode" class="h-10 px-3 rounded-full bg-white border border-giri-border text-sm outline-none focus:border-giri-pink">
-        <option value="scroll">滚动</option>
-        <option value="top">顶部</option>
-        <option value="bottom">底部</option>
-      </select>
-      <button type="button" class="giri-btn-primary !px-4 !py-2.5" @click="submit"><Send :size="16" />发送</button>
     </div>
-    <p class="giri-muted mt-2">当前时间轴可见 {{ visible.length }} 条弹幕 · 发弹幕前请先登录并遵守社区规范</p>
   </div>
 </template>
 
 <style scoped>
 .text-shadow { text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
+.dm-center { pointer-events: none; }
+
+.giri-player-shell.is-wide {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #000;
+  display: grid;
+  place-items: center;
+}
+.giri-player-shell.is-wide .aspect-video {
+  width: 100vw;
+  height: 56.25vw;
+  max-height: 100vh;
+  border-radius: 0;
+}
+.giri-player-shell:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+.giri-player-shell:fullscreen .aspect-video {
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+  border-radius: 0;
+}
 </style>
